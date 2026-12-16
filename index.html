@@ -12,7 +12,7 @@
   <!-- Fonts: Anton (headlines) + Barlow Condensed (body/UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -71,6 +71,27 @@
       <i></i>
     </a>
   </section>
+
+
+
+  <section class="show" id="show">
+  <div class="show__stage">
+    <p class="show__kicker">// The Show</p>
+
+    <!-- 05 Scramble heading: the text is read from data-text -->
+    <h2 class="show__title js-scramble" data-text="The Show">The Show</h2>
+
+    <!-- 02 Typewriter body: types out as you scroll -->
+    <div class="show__type">
+      <p class="show__body js-type">After his wife and children are killed in a shootout in Central Park, former Marine Frank Castle turns into a vigilante and wages a brutal one-man war against the criminals responsible, and finds a conspiracy that reaches back to his own unit.</p>
+      <p class="show__body show__body--live" aria-hidden="true"></p>
+    </div>
+
+    <button class="show__sound" type="button" aria-pressed="false">Sound: off</button>
+  </div>
+</section>
+
+
 
   <script src="js/main.js"></script>
 </body>
