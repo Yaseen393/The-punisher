@@ -107,3 +107,65 @@ const seasons = [
     ]
   }
 ];
+
+
+// =========================================================
+// Merch (poster: true puts the image in a print frame)
+// =========================================================
+const merch = [
+  {
+    name: "Skull Tee",
+    category: "Apparel",
+    image: "assets/images/merch/skull-tee.png",
+    price: 28,
+    badge: "Best seller",
+    desc: "Acid-washed black tee with a cracked skull print on the front."
+  },
+  {
+    name: "Punisher Hoodie",
+    category: "Apparel",
+    image: "assets/images/merch/hoodie.png",
+    price: 55,
+    badge: "New",
+    desc: "Black hoodie with the logo on the front and a giant skull on the back."
+  },
+  {
+    name: "Frank Castle Print",
+    category: "Posters",
+    image: "assets/images/characters/frank-castle.jpg",
+    poster: true,
+    price: 18,
+    desc: "Comic-style art print on matte paper. 30 × 40 cm."
+  },
+  {
+    name: "The Punisher Print",
+    category: "Posters",
+    image: "assets/images/characters/the-punisher.jpg",
+    poster: true,
+    price: 18,
+    desc: "Frank, off duty and still armed. Comic-style art print, 30 × 40 cm."
+  },
+  {
+    name: "Jigsaw Print",
+    category: "Posters",
+    image: "assets/images/characters/jigsaw.jpg",
+    poster: true,
+    price: 18,
+    badge: "Limited",
+    desc: "Billy Russo behind the cracked mask. Comic-style art print, 30 × 40 cm."
+  },
+  {
+    name: "Skull Dog Tags",
+    category: "Gear",
+    image: "assets/images/merch/dog-tags.png",
+    price: 22,
+    desc: "Two tags on a ball chain: a cut-out skull and a comic art print."
+  },
+  {
+    name: "Skull Pendant",
+    category: "Gear",
+    image: "assets/images/merch/skull-pendant.png",
+    price: 15,
+    desc: "Stainless steel skull pendant on a black cord."
+  }
+];

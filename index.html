@@ -7,7 +7,7 @@
   <meta name="description" content="The Punisher: characters, episodes and merch from the Netflix series.">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
 
   <!-- Fonts: Anton (headlines) + Barlow Condensed (body/UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,7 +87,7 @@
       <p class="show__body show__body--live" aria-hidden="true"></p>
     </div>
 
-    <button class="show__sound" type="button" aria-pressed="false">Sound: off</button>
+    <button class="show__sound" type="button" aria-pressed="false">Turn sound on</button>
   </div>
 </section>
 
@@ -137,6 +137,44 @@
       <button class="episodes__arrow" id="epNext" type="button" aria-label="Next episodes">→</button>
     </div>
   </section>
+
+  <!-- ========== MERCH ========== -->
+  <section class="merch" id="merch">
+    <div class="merch__head">
+      <div>
+        <p class="merch__kicker">// Merch</p>
+        <h2 class="merch__title">Wear the <span>war.</span></h2>
+      </div>
+
+      <!-- Category filters (built by JS) -->
+      <div class="merch__filters" id="merchFilters" aria-label="Merch categories"></div>
+    </div>
+
+    <div class="merch__bar">
+      <button class="merch__random" id="merchRandom" type="button">Can't decide? Random pick</button>
+      <p class="merch__cart" id="merchCart" aria-live="polite">Cart: 0 items</p>
+    </div>
+
+    <!-- Product cards (built by JS from the merch array in data.js) -->
+    <ul class="merch__grid" id="merchGrid"></ul>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <!-- Giant wordmark: JS splits it into letters so each one lights up on hover -->
+    <p class="footer__giant" aria-label="Punisher">Punisher</p>
+
+    <nav class="footer__links" aria-label="Footer">
+      <a href="#show">Show</a>
+      <a href="#characters">Characters</a>
+      <a href="#episodes">Episodes</a>
+      <a href="#merch">Merch</a>
+    </nav>
+
+    <img src="assets/images/logo.svg" alt="" width="32" height="32">
+    <p>The Punisher fan site · University project · Not affiliated with Netflix or Marvel</p>
+    <a href="#top" class="footer__top">Back to top ↑</a>
+  </footer>
 
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>

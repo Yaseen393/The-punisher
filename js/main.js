@@ -152,7 +152,7 @@ soundBtn.addEventListener("click", () => {
   audio.resume();
   soundOn = !soundOn;
   soundBtn.setAttribute("aria-pressed", soundOn);
-  soundBtn.textContent = soundOn ? "Sound: on" : "Sound: off";
+  soundBtn.textContent = soundOn ? "Sound on" : "Turn sound on";
 });
 
 function updateTypewriter() {
@@ -334,3 +334,100 @@ document.getElementById("epPrev").addEventListener("click", () => scrollEpisodes
 document.getElementById("epNext").addEventListener("click", () => scrollEpisodes(1));
 
 showSeason(0);
+
+
+// =========================================================
+// MERCH (built from the merch array in data.js)
+// =========================================================
+const merchFilters = document.getElementById("merchFilters");
+const merchGrid = document.getElementById("merchGrid");
+const merchCart = document.getElementById("merchCart");
+const merchRandom = document.getElementById("merchRandom");
+
+const merchCategories = ["All", "Apparel", "Posters", "Gear"];
+let cartCount = 0;
+
+// ---------- Filters ----------
+merchFilters.innerHTML = merchCategories.map((cat, i) => `
+  <button class="merch-filter" type="button" data-cat="${cat}" aria-pressed="${i === 0}">${cat}</button>
+`).join("");
+
+function showMerch(category) {
+  merchFilters.querySelectorAll(".merch-filter").forEach((btn) => {
+    btn.setAttribute("aria-pressed", btn.dataset.cat === category);
+  });
+
+  const items = merch.filter((item) => category === "All" || item.category === category);
+
+  // each card gets --i so they animate in one after another
+  merchGrid.innerHTML = items.map((item, i) => `
+    <li class="merch-card" style="--i: ${i}">
+      <div class="merch-card__visual">
+        ${item.poster
+          ? `<div class="merch__poster"><img src="${item.image}" alt="${item.name}" loading="lazy"></div>`
+          : `<img class="merch-card__img" src="${item.image}" alt="${item.name}" loading="lazy">`}
+        ${item.badge ? `<span class="merch-card__badge">${item.badge}</span>` : ""}
+      </div>
+      <div class="merch-card__body">
+        <p class="merch-card__cat">${item.category}</p>
+        <h3 class="merch-card__name" data-text="${item.name}">${item.name}</h3>
+        <p class="merch-card__desc">${item.desc}</p>
+        <div class="merch-card__foot">
+          <span class="merch-card__price">$${item.price}</span>
+          <button class="merch-card__add" type="button">Add to cart</button>
+        </div>
+      </div>
+    </li>
+  `).join("");
+}
+
+merchFilters.addEventListener("click", (e) => {
+  const btn = e.target.closest(".merch-filter");
+  if (btn) showMerch(btn.dataset.cat);
+});
+
+// ---------- Add to cart (just a counter, there's no real shop) ----------
+merchGrid.addEventListener("click", (e) => {
+  const btn = e.target.closest(".merch-card__add");
+  if (!btn) return;
+
+  cartCount++;
+  merchCart.textContent = `Cart: ${cartCount} ${cartCount === 1 ? "item" : "items"}`;
+
+  merchCart.classList.remove("is-bumped");
+  void merchCart.offsetWidth;            // restart the bump animation
+  merchCart.classList.add("is-bumped");
+
+  btn.textContent = "Added ✓";
+  btn.classList.add("is-added");
+  clearTimeout(btn._timer);
+  btn._timer = setTimeout(() => {
+    btn.textContent = "Add to cart";
+    btn.classList.remove("is-added");
+  }, 1400);
+});
+
+// ---------- Random pick: highlights a random product ----------
+merchRandom.addEventListener("click", () => {
+  const cards = [...merchGrid.querySelectorAll(".merch-card")];
+  merchGrid.querySelector(".is-picked")?.classList.remove("is-picked");
+
+  const card = cards[Math.floor(Math.random() * cards.length)];
+  card.classList.add("is-picked");
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  scramble(card.querySelector(".merch-card__name"));
+
+  clearTimeout(merchRandom._timer);
+  merchRandom._timer = setTimeout(() => card.classList.remove("is-picked"), 2500);
+});
+
+showMerch("All");
+
+
+// =========================================================
+// FOOTER: split the giant wordmark into letters for the hover glow
+// =========================================================
+const footerGiant = document.querySelector(".footer__giant");
+footerGiant.innerHTML = [...footerGiant.textContent]
+  .map((letter) => `<span aria-hidden="true">${letter}</span>`)
+  .join("");
