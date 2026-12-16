@@ -1,0 +1,376 @@
+/* =========================================================
+   THE PUNISHER: global styles
+   ========================================================= */
+
+:root {
+  --black: #0a0a0a;
+  --white: #f2f2f2;
+  --grey: #9a9a9a;
+  --red: #c1121f;
+  --red-hot: #e01b2a;
+
+  --font-head: "Anton", Impact, sans-serif;
+  --font-body: "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  --pad-x: clamp(20px, 6vw, 96px);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+
+/* ---------- Custom scrollbar ---------- */
+html { scrollbar-color: var(--red) var(--black); scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--red); border: 2px solid var(--black); }
+::-webkit-scrollbar-thumb:hover { background: var(--red-hot); }
+
+::selection { background: var(--red); color: var(--white); }
+
+/* =========================================================
+   NAV
+   ========================================================= */
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px var(--pad-x);
+  transition: background .3s, padding .3s;
+}
+.nav.is-scrolled {
+  background: rgba(10, 10, 10, .92);
+  padding-block: 12px;
+  backdrop-filter: blur(6px);
+}
+
+.nav__logo img { width: 44px; height: 44px; transition: transform .3s; }
+.nav__logo:hover img { transform: rotate(-8deg) scale(1.08); }
+
+/* The red bar from the design, now holding the links.
+   Sharp corners + angled ends so it reads like a strip of tape. */
+.nav__strip {
+  background: var(--red);
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  padding: 0 34px;
+}
+.nav__strip ul { display: flex; gap: clamp(18px, 3vw, 40px); list-style: none; }
+.nav__strip a {
+  position: relative;
+  display: block;
+  padding: 12px 0;
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .78);
+  transition: color .2s;
+}
+.nav__strip a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 8px;
+  height: 2px;
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s;
+}
+.nav__strip a:hover { color: var(--white); }
+.nav__strip a:hover::after { transform: scaleX(1); }
+
+.nav__toggle { display: none; }
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 120px var(--pad-x) 140px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero__bg,
+.hero__bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+}
+.hero__bg img {
+  object-fit: cover;
+  object-position: 55% 25%;
+  animation: heroZoom 14s ease-out both;
+}
+
+/* Fix #4: dark fade on the left for readable text + fade to black at the bottom */
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(90deg, rgba(10,10,10,.82) 0%, rgba(10,10,10,.55) 30%, rgba(10,10,10,0) 55%),
+    linear-gradient(0deg, var(--black) 0%, rgba(10,10,10,0) 28%),
+    linear-gradient(180deg, rgba(10,10,10,.6) 0%, rgba(10,10,10,0) 18%);
+}
+
+/* Film grain */
+.hero__grain {
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  opacity: .09;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1s steps(4) infinite;
+}
+
+.hero__content { max-width: 640px; }
+
+.hero__kicker {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #cfcfcf;
+}
+
+/* Fix #3: no outline; solid white, "THE" in red, red bar underneath */
+.hero__title {
+  font-family: var(--font-head);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: .96;
+  margin-top: 14px;
+}
+.hero__title-the {
+  display: block;
+  font-size: clamp(48px, 5.5vw, 86px);
+  line-height: .9;
+  color: var(--red);
+}
+.hero__title-main {
+  display: block;
+  font-size: clamp(99px, 9.5vw, 200px);
+  line-height: .84;
+  margin-top: .04em;
+  color: var(--white);
+  letter-spacing: -1px;
+}
+.hero__title::after {
+  content: "";
+  display: block;
+  width: 120px;
+  height: 6px;
+  margin-top: 22px;
+  background: var(--red);
+}
+
+.hero__meta {
+  margin-top: 20px;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.hero__meta i { font-style: normal; color: var(--red); margin: 0 6px; }
+
+/* Fix #5: calls to action */
+.hero__cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+
+.btn {
+  display: inline-block;
+  padding: 15px 28px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  transition: transform .2s, background .2s, color .2s, border-color .2s;
+}
+.btn:hover { transform: translateY(-3px); }
+.btn--red { background: var(--red); color: var(--white); }
+.btn--red:hover { background: var(--red-hot); }
+.btn--ghost { border: 2px solid rgba(255,255,255,.55); color: var(--white); }
+.btn--ghost:hover { border-color: var(--white); background: var(--white); color: var(--black); }
+
+/* Fix #2: smaller quote, in the bottom-right corner, off his body */
+.hero__quote {
+  position: absolute;
+  right: clamp(20px, 4vw, 64px);
+  bottom: clamp(90px, 12vh, 130px);
+  max-width: 300px;
+  font-family: var(--font-head);
+  font-size: clamp(22px, 2.3vw, 34px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--white);
+  -webkit-text-stroke: 1.5px var(--red);
+  paint-order: stroke fill;
+  text-align: right;
+  transform: rotate(-12deg) skewX(-8deg);
+  transform-origin: right bottom;
+}
+
+/* Fix #6: scroll cue */
+.hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--grey);
+  transition: color .2s;
+}
+.hero__scroll:hover { color: var(--white); }
+.hero__scroll i {
+  position: relative;
+  width: 2px;
+  height: 46px;
+  background: rgba(255,255,255,.18);
+  overflow: hidden;
+}
+.hero__scroll i::after {
+  content: "";
+  position: absolute;
+  left: 0; top: -50%;
+  width: 100%; height: 50%;
+  background: var(--red);
+  animation: scrollLine 1.8s ease-in-out infinite;
+}
+
+/* ---------- Load-in animation ---------- */
+.hero__kicker, .hero__title-the, .hero__title-main, .hero__title::after,
+.hero__meta, .hero__cta { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+.hero__title-the  { animation-delay: .1s; }
+.hero__title-main { animation-delay: .2s; }
+.hero__title::after { animation-delay: .35s; }
+.hero__meta { animation-delay: .45s; }
+.hero__cta  { animation-delay: .55s; }
+.hero__quote { animation: stamp .5s .9s cubic-bezier(.3,1.6,.5,1) both; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes stamp {
+  from { opacity: 0; transform: rotate(-12deg) skewX(-8deg) scale(1.6); }
+  to   { opacity: 1; transform: rotate(-12deg) skewX(-8deg) scale(1); }
+}
+@keyframes heroZoom {
+  from { transform: scale(1.12); }
+  to   { transform: scale(1); }
+}
+@keyframes scrollLine {
+  to { top: 100%; }
+}
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-5%, 3%); }
+  50%  { transform: translate(4%, -4%); }
+  75%  { transform: translate(-3%, -2%); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+@media (max-width: 760px) {
+  .nav { padding-block: 16px; }
+
+  .nav__toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    width: 46px;
+    height: 46px;
+    background: var(--red);
+    border: none;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .nav__toggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    margin: 0 auto;
+    background: var(--white);
+    transition: transform .3s;
+  }
+  .nav.is-open .nav__toggle span:first-child { transform: translateY(4.5px) rotate(45deg); }
+  .nav.is-open .nav__toggle span:last-child  { transform: translateY(-4.5px) rotate(-45deg); }
+
+  .nav__strip {
+    position: absolute;
+    top: 100%;
+    right: var(--pad-x);
+    left: var(--pad-x);
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+    padding: 0;
+    transition: clip-path .35s ease;
+  }
+  .nav.is-open .nav__strip { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  .nav__strip ul { flex-direction: column; gap: 0; padding: 8px 24px; }
+  .nav__strip a { padding: 14px 0; font-size: 20px; }
+
+  .hero {
+    align-items: flex-end;
+    padding-bottom: 120px;
+  }
+  .hero__bg img { object-position: 40% 20%; }
+  .hero__shade {
+    background:
+      linear-gradient(0deg, var(--black) 8%, rgba(10,10,10,.75) 45%, rgba(10,10,10,0) 75%),
+      linear-gradient(180deg, rgba(10,10,10,.6) 0%, rgba(10,10,10,0) 20%);
+  }
+
+  /* Quote straightens and sits under the title on phones */
+  .hero__content { display: flex; flex-direction: column; }
+  .hero__quote {
+    position: static;
+    order: 0;
+    max-width: none;
+    margin-top: 22px;
+    text-align: left;
+    font-size: 24px;
+    transform: none;
+    animation-name: rise;
+  }
+  .hero__kicker { font-size: 14px; letter-spacing: 2px; }
+  .hero__meta { font-size: 18px; letter-spacing: 1.5px; }
+  .hero__cta { flex-direction: column; }
+  .btn { text-align: center; }
+}

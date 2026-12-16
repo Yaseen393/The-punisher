@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Punisher | Official Fan Site</title>
+  <meta name="description" content="The Punisher: characters, episodes and merch from the Netflix series.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Fonts: Anton (headlines) + Barlow Condensed (body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========== NAV ========== -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__logo" aria-label="The Punisher home">
+      <img src="assets/images/logo.svg" alt="The Punisher" width="44" height="44">
+    </a>
+
+    <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+
+    <nav class="nav__strip" id="navMenu">
+      <ul>
+        <li><a href="#show">Show</a></li>
+        <li><a href="#characters">Characters</a></li>
+        <li><a href="#episodes">Episodes</a></li>
+        <li><a href="#merch">Merch</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ========== HERO ========== -->
+  <section class="hero" id="top">
+    <picture class="hero__bg">
+      <source media="(max-width: 700px)" srcset="assets/images/hero-mobile.jpg">
+      <img src="assets/images/hero.jpg" alt="Frank Castle aiming a pistol at the camera on a New York street">
+    </picture>
+    <div class="hero__shade"></div>
+    <div class="hero__grain"></div>
+
+    <div class="hero__content">
+      <p class="hero__kicker">// A Netflix Original Series</p>
+      <h1 class="hero__title">
+        <span class="hero__title-the">The</span>
+        <span class="hero__title-main">Punisher</span>
+      </h1>
+      <p class="hero__meta">Action · Crime <i>/</i> 2017 <i>/</i> 2 Seasons</p>
+
+      <!-- Desktop: pinned bottom-right. Mobile: sits under the title. -->
+      <blockquote class="hero__quote">
+        One batch, two batch, penny and dime.
+      </blockquote>
+
+      <div class="hero__cta">
+        <a href="#characters" class="btn btn--red">Meet the characters</a>
+        <a href="#episodes" class="btn btn--ghost">Episodes ↓</a>
+      </div>
+    </div>
+
+    <a href="#show" class="hero__scroll" aria-label="Scroll down">
+      <span>Scroll</span>
+      <i></i>
+    </a>
+  </section>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
