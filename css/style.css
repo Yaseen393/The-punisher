@@ -480,3 +480,257 @@ html { scrollbar-color: var(--red) var(--black); scrollbar-width: thin; }
   .show__stage { position: relative; height: auto; padding-block: 120px; }
   .show__cursor { animation: none; }
 }
+
+/* =========================================================
+   CHARACTERS
+   ========================================================= */
+.characters { position: relative; background: var(--black); }
+
+.characters__kicker {
+  color: var(--red);
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* ---------- One man. Two identities. (scroll crossfade) ---------- */
+.identity { position: relative; height: 300vh; }   /* scroll length for the crossfade */
+
+.identity__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px var(--pad-x) 40px;
+  overflow: hidden;
+}
+
+.identity__title {
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: clamp(40px, 5vw, 80px);
+  line-height: .95;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 28px;
+}
+.identity__title span { color: var(--red); }
+
+.identity__pair {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(28px, 6vw, 110px);
+}
+
+.who { display: flex; flex-direction: column; }
+
+.who__frame {
+  --f: 0;          /* 0 = civilian, 1 = alter ego (set by JS) */
+  --flash: 0;
+  position: relative;
+  display: block;
+  height: min(52vh, 560px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #111;
+}
+.who__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter .3s;
+}
+.who__civ { transform: scale(calc(1 + var(--f) * .06)); filter: grayscale(var(--f)); }
+.who__alt { opacity: var(--f); transform: scale(calc(1.06 - var(--f) * .06)); }
+.who__flash {
+  position: absolute;
+  inset: 0;
+  background: var(--red-hot);
+  mix-blend-mode: multiply;
+  opacity: var(--flash);
+  pointer-events: none;
+}
+.who__frame::after {                    /* dark edges */
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, .65);
+  pointer-events: none;
+}
+.who__frame:hover img { filter: brightness(1.12); }
+
+.who__name {
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: clamp(28px, 3.2vw, 52px);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-top: 16px;
+  min-height: 1em;
+}
+.who__name .dud { color: var(--red); }
+
+.who__role {
+  color: var(--grey);
+  font-size: 15px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+.who__link,
+.cast__open {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--red);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color .2s, transform .2s;
+}
+.who__link:hover { color: var(--white); transform: translateX(4px); }
+
+/* ---------- Rest of the cast ---------- */
+.cast { padding: 100px var(--pad-x) 140px; }
+
+.cast__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid #222;
+  padding-bottom: 16px;
+}
+.cast__title {
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: clamp(32px, 3.5vw, 56px);
+  text-transform: uppercase;
+  color: var(--white);
+}
+.cast__hint {
+  color: var(--grey);
+  font-size: 15px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.cast__grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.cast__card {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #111;
+  color: var(--white);
+  text-decoration: none;
+}
+.cast__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(.85) contrast(1.05);
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1), filter .4s;
+}
+.cast__card::before {                  /* bottom shade for the text */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 45%, rgba(0, 0, 0, .92));
+  z-index: 1;
+}
+.cast__card::after {                   /* red bar that grows on hover */
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 5px;
+  width: 100%;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .4s;
+  z-index: 2;
+}
+.cast__info {
+  position: absolute;
+  z-index: 2;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+}
+.cast__role {
+  display: block;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.cast__name {
+  display: block;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.cast__actor {
+  display: block;
+  color: var(--grey);
+  font-size: 16px;
+  margin-top: 4px;
+}
+.cast__open { opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
+
+.cast__card:hover img,
+.cast__card:focus-visible img { transform: scale(1.06); filter: grayscale(0) contrast(1.05); }
+.cast__card:hover::after,
+.cast__card:focus-visible::after { transform: scaleX(1); }
+.cast__card:hover .cast__open,
+.cast__card:focus-visible .cast__open { opacity: 1; transform: none; }
+
+/* touch screens have no hover, so always show the link and colour */
+@media (hover: none) {
+  .cast__card img { filter: none; }
+  .cast__open { opacity: 1; transform: none; }
+}
+
+@media (max-width: 760px) {
+  .identity { height: 240vh; }
+  .identity__stage { padding-top: 70px; }
+  .identity__title { margin-bottom: 18px; }
+  .identity__pair { gap: 14px; }
+  .who { flex: 1; min-width: 0; }
+  .who__frame { height: auto; width: 100%; }
+  .who__name { font-size: 22px; }
+  .who__role { font-size: 11px; letter-spacing: .12em; }
+  .who__link { font-size: 13px; }
+  .cast { padding: 70px var(--pad-x) 100px; }
+  .cast__grid { grid-template-columns: 1fr; gap: 16px; }
+  .cast__card { aspect-ratio: 4 / 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identity { height: auto; }
+  .identity__stage { position: relative; height: auto; padding-block: 120px 60px; }
+}

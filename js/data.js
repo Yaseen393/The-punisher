@@ -1,0 +1,62 @@
+// =========================================================
+// THE PUNISHER: character data
+// Shared by index.html (characters preview) and character.html (profile page).
+// "featured" characters get the "One man. Two identities." treatment on the home page.
+// =========================================================
+
+const characters = [
+  {
+    id: "frank-castle",
+    name: "Frank Castle",
+    alias: "The Punisher",
+    actor: "Jon Bernthal",
+    featured: true,
+    role: "Ex-Marine · Husband · Father",
+    aliasRole: "Vigilante",
+    image: "assets/images/characters/frank-castle.jpg",
+    imagePos: "60% 35%",
+    aliasImage: "assets/images/characters/the-punisher.jpg",
+    aliasImagePos: "60% 25%",
+    short: "A decorated Marine who lost his family in a Central Park shootout, and turned his grief into a one-man war.",
+    bio: "Frank Castle came home from war to a wife and two children he barely knew. When they were killed in a shootout in Central Park, the official story called it bad luck. It wasn't. Frank tore through the gangs, then the people behind them, and found a conspiracy that led back to a covert operation he served on in Afghanistan. Now known as the Punisher, he lives by one rule: the guilty don't get a second chance."
+  },
+  {
+    id: "billy-russo",
+    name: "Billy Russo",
+    alias: "Jigsaw",
+    actor: "Ben Barnes",
+    featured: true,
+    role: "Ex-Marine · Anvil CEO",
+    aliasRole: "Scarred · Out for revenge",
+    image: "assets/images/characters/billy-russo.jpg",
+    imagePos: "60% 30%",
+    aliasImage: "assets/images/characters/jigsaw.jpg",
+    aliasImagePos: "62% 40%",
+    short: "Frank's closest friend from the Marines, now running a private military company, and hiding a betrayal.",
+    bio: "Billy Russo served beside Frank and was the closest thing he had to a brother. After the war he built Anvil, a polished private military company, and a life of money and charm. But Billy was part of the conspiracy that got Frank's family killed. When Frank found out, he made sure Billy's face would carry the truth. Scarred and hiding behind a cracked mask, Billy returns as Jigsaw, with no memory of what he did and every reason to want Frank dead."
+  },
+  {
+    id: "curtis-hoyle",
+    name: "Curtis Hoyle",
+    alias: null,
+    actor: "Jason R. Moore",
+    featured: false,
+    role: "Navy Corpsman · Support Group Leader",
+    image: "assets/images/characters/curtis-hoyle.jpg",
+    imagePos: "50% 20%",
+    short: "A Navy veteran who runs a support group for returning soldiers, and is one of the few people Frank trusts.",
+    bio: "Curtis Hoyle was a Navy corpsman who served with Frank and Billy and lost a leg in combat. Back home, he runs a support group that helps veterans deal with what the war left them with. Curtis is Frank's conscience: one of the only people who knows he's alive, and the one who keeps telling him there's still a way back."
+  },
+  {
+    id: "dinah-madani",
+    name: "Dinah Madani",
+    alias: null,
+    actor: "Amber Rose Revah",
+    featured: false,
+    role: "Homeland Security Agent",
+    image: "assets/images/characters/dinah-madani.jpg",
+    imagePos: "50% 30%",
+    short: "A Homeland Security agent who won't stop digging into a cover-up, even when it puts her in the crossfire.",
+    bio: "Dinah Madani is a determined Homeland Security agent fresh from an assignment in Kandahar. While investigating the death of her partner, she uncovers a covert program the government wants buried, and the trail leads straight to Frank Castle. Sharp, stubborn and hard to scare, she becomes an uneasy ally in exposing the truth."
+  }
+];

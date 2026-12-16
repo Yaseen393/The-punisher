@@ -42,7 +42,7 @@
   <section class="hero" id="top">
     <picture class="hero__bg">
       <source media="(max-width: 700px)" srcset="assets/images/hero-mobile.jpg">
-      <img src="assets/images/hero.jpg" alt="Frank Castle aiming a pistol at the camera on a New York street">
+      <img src="assets/images/hero2.jpg" alt="Frank Castle aiming a pistol at the camera on a New York street">
     </picture>
     <div class="hero__shade"></div>
     <div class="hero__grain"></div>
@@ -91,8 +91,29 @@
   </div>
 </section>
 
+  <!-- ========== CHARACTERS ========== -->
+  <section class="characters" id="characters">
 
+    <!-- One man. Two identities. (featured characters, built by JS from data.js) -->
+    <div class="identity">
+      <div class="identity__stage">
+        <p class="characters__kicker">// The Characters</p>
+        <h2 class="identity__title">One man. <span>Two identities.</span></h2>
+        <div class="identity__pair" id="identityPair"></div>
+      </div>
+    </div>
 
+    <!-- Rest of the cast (built by JS from data.js) -->
+    <div class="cast">
+      <div class="cast__head">
+        <h3 class="cast__title">The rest of the file</h3>
+        <p class="cast__hint">Pick a character to open their file</p>
+      </div>
+      <ul class="cast__grid" id="castGrid"></ul>
+    </div>
+  </section>
+
+  <script src="js/data.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -45,6 +45,7 @@ function scramble(el) {
     end: 10 + Math.floor(Math.random() * 40), // each letter lands at a random frame
   }));
   let frame = 0;
+  cancelAnimationFrame(el._raf); // stop an earlier scramble on the same element
 
   function step() {
     let out = "";
@@ -59,7 +60,7 @@ function scramble(el) {
     });
     el.innerHTML = out;
     frame++;
-    if (done < plan.length) requestAnimationFrame(step);
+    if (done < plan.length) el._raf = requestAnimationFrame(step);
   }
   step();
 }
@@ -181,4 +182,93 @@ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   typeLive.textContent = typeText;
 } else {
   updateTypewriter();
+}
+
+// =========================================================
+// CHARACTERS (built from the characters array in data.js)
+// =========================================================
+const identityPair = document.getElementById("identityPair");
+const castGrid = document.getElementById("castGrid");
+const featured = characters.filter((c) => c.featured);
+const cast = characters.filter((c) => !c.featured);
+
+// ---------- Featured: One man. Two identities. ----------
+identityPair.innerHTML = featured.map((c) => `
+  <article class="who">
+    <a class="who__frame" href="character.html" data-id="${c.id}" aria-label="Open ${c.name}'s file">
+      <img class="who__civ" src="${c.image}" alt="${c.name}" style="object-position: ${c.imagePos}">
+      <img class="who__alt" src="${c.aliasImage}" alt="${c.alias}" style="object-position: ${c.aliasImagePos}">
+      <span class="who__flash"></span>
+    </a>
+    <h3 class="who__name" data-text="${c.name}">${c.name}</h3>
+    <p class="who__role">${c.role}</p>
+    <a class="who__link" href="character.html" data-id="${c.id}">Open file →</a>
+  </article>
+`).join("");
+
+// ---------- Rest of the cast ----------
+castGrid.innerHTML = cast.map((c) => `
+  <li>
+    <a class="cast__card" href="character.html" data-id="${c.id}">
+      <img src="${c.image}" alt="${c.name}" loading="lazy" style="object-position: ${c.imagePos}">
+      <div class="cast__info">
+        <span class="cast__role">${c.role}</span>
+        <strong class="cast__name">${c.name}</strong>
+        <span class="cast__actor">Played by ${c.actor}</span>
+        <span class="cast__open">Open file →</span>
+      </div>
+    </a>
+  </li>
+`).join("");
+
+// ---------- Clicking a character saves its id for character.html ----------
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("[data-id]");
+  if (link) localStorage.setItem("selectedCharacter", link.dataset.id);
+});
+
+// ---------- Scroll crossfade + name scramble ----------
+const identitySection = document.querySelector(".identity");
+const whoEls = [...identityPair.querySelectorAll(".who")];
+let identitySide = "civ";
+
+// eases 0 → 1 between a and b
+const smoothstep = (a, b, v) => {
+  const t = clamp((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+function setIdentitySide(side) {
+  whoEls.forEach((el, i) => {
+    const c = featured[i];
+    const nameEl = el.querySelector(".who__name");
+    nameEl.dataset.text = side === "alt" ? c.alias : c.name;
+    scramble(nameEl);
+    el.querySelector(".who__role").textContent = side === "alt" ? c.aliasRole : c.role;
+  });
+}
+
+function updateIdentity() {
+  const rect = identitySection.getBoundingClientRect();
+  const progress = clamp(-rect.top / (rect.height - window.innerHeight)); // 0 → 1 through the section
+  const f = smoothstep(0.3, 0.6, progress);                               // photo fade
+  const flash = clamp(1 - Math.abs(progress - 0.45) * 12) * 0.85;         // red flash at the turn
+
+  whoEls.forEach((el) => {
+    const frame = el.querySelector(".who__frame");
+    frame.style.setProperty("--f", f);
+    frame.style.setProperty("--flash", flash);
+  });
+
+  const side = progress > 0.45 ? "alt" : "civ";
+  if (side !== identitySide) {
+    identitySide = side;
+    setIdentitySide(side);
+  }
+
+  requestAnimationFrame(updateIdentity);
+}
+
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  updateIdentity();
 }
