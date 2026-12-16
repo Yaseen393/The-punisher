@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Identity concepts · One man, two identities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f2f2f2;
+    --grey: #9a9a9a;
+    --red: #c1121f;
+    --red-hot: #e01b2a;
+    --font-head: "Anton", Impact, sans-serif;
+    --font-body: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --font-type: "Special Elite", "Courier New", monospace;
+    --pad-x: clamp(20px, 6vw, 96px);
+    --frame-h: min(58vh, 600px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: var(--font-body); overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--red); }
+  button { font: inherit; }
+
+  /* ---------- art switch ---------- */
+  .artbar { position: fixed; top: 16px; right: 16px; z-index: 50; display: flex; align-items: center; gap: 6px; background: rgba(10,10,10,.85); backdrop-filter: blur(6px); border: 1px solid #2a2a2a; padding: 6px; }
+  .artbar span { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--grey); padding: 0 8px; }
+  .artbar button { background: none; border: 1px solid transparent; color: var(--grey); font-weight: 600; font-size: 14px; letter-spacing: .15em; text-transform: uppercase; padding: 8px 14px; cursor: pointer; }
+  .artbar button:hover { color: var(--white); border-color: #444; }
+  .artbar button[aria-pressed="true"] { background: var(--red); color: var(--white); }
+
+  /* ---------- intro ---------- */
+  .intro { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; padding: 100px var(--pad-x) 60px; }
+  .intro small { color: var(--red); letter-spacing: .3em; text-transform: uppercase; font-weight: 600; }
+  .intro h1 { font-family: var(--font-head); font-size: clamp(56px, 9vw, 140px); line-height: .9; text-transform: uppercase; margin: 12px 0 20px; }
+  .intro h1 em { font-style: normal; color: var(--red); }
+  .intro p { color: var(--grey); font-size: 21px; max-width: 64ch; margin-bottom: 10px; }
+  .intro p b { color: var(--white); }
+  .intro code { font-family: var(--font-type); font-size: 16px; color: var(--white); background: #161616; padding: 1px 6px; }
+  .toc { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 30px; max-width: 1000px; }
+  .toc a { display: flex; gap: 12px; align-items: baseline; color: var(--white); text-decoration: none; border: 1px solid #2a2a2a; padding: 12px 16px; font-size: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; transition: border-color .2s, background .2s; }
+  .toc a:hover { border-color: var(--red); background: #140405; }
+  .toc a b { font-family: var(--font-head); color: var(--red); font-weight: 400; }
+  .toc a span { margin-left: auto; font-size: 12px; color: var(--grey); letter-spacing: .15em; }
+
+  /* ---------- demo shell ---------- */
+  .demo { border-top: 1px solid #1f1f1f; position: relative; }
+  .demo--scroll { height: 320vh; }
+  .stage { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 70px var(--pad-x) 70px; overflow: hidden; }
+  .demo--once .stage { position: relative; height: auto; min-height: 100vh; }
+
+  .label { display: flex; flex-wrap: wrap; gap: 14px; align-items: baseline; margin-bottom: 26px; }
+  .label b { font-family: var(--font-head); font-weight: 400; color: var(--red); font-size: 30px; }
+  .label h2 { font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .label .tag { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--grey); border: 1px solid #333; padding: 3px 8px; }
+  .label .note { flex-basis: 100%; color: var(--grey); font-size: 17px; max-width: 75ch; }
+
+  .meter { position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 30px; height: 2px; background: #222; }
+  .meter i { display: block; height: 100%; background: var(--red); transform-origin: left; transform: scaleX(var(--p, 0)); }
+  .meter em { position: absolute; right: 0; top: 10px; font-style: normal; font-size: 12px; letter-spacing: .2em; color: var(--grey); text-transform: uppercase; }
+
+  .btn { background: none; border: 1px solid var(--red); color: var(--white); font-weight: 600; font-size: 14px; letter-spacing: .2em; text-transform: uppercase; padding: 10px 18px; cursor: pointer; transition: background .2s; }
+  .btn:hover { background: var(--red); }
+  .btn--ghost { border-color: #444; color: var(--grey); }
+  .btn--ghost:hover { background: #222; color: var(--white); }
+
+  /* ---------- shared portrait pieces ---------- */
+  .pair { display: flex; justify-content: center; align-items: flex-start; gap: clamp(28px, 6vw, 110px); }
+  .who { display: flex; flex-direction: column; }
+  .frame { position: relative; height: var(--frame-h); aspect-ratio: 4 / 5; overflow: hidden; background: #111; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .frame::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 80px rgba(0,0,0,.65); pointer-events: none; }
+  .name { font-family: var(--font-head); font-size: clamp(28px, 3.2vw, 52px); line-height: 1; text-transform: uppercase; margin-top: 16px; min-height: 1em; }
+  .name .dud { color: var(--red); }
+  .role { color: var(--grey); font-size: 15px; letter-spacing: .2em; text-transform: uppercase; margin-top: 6px; }
+  .file-link { margin-top: 12px; color: var(--red); text-decoration: none; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; font-size: 14px; }
+  .file-link:hover { color: var(--white); }
+
+  /* ---------- 01 split face ---------- */
+  .split .civ { z-index: 1; }
+  .split--l .civ { clip-path: inset(0 calc(100% - var(--x, 100%)) 0 0); }   /* Frank: civilian on the left */
+  .split--r .civ { clip-path: inset(0 0 0 var(--x, 0%)); }                 /* Billy: civilian on the right */
+  .split__line { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--x); width: 3px; transform: translateX(-50%); background: var(--red-hot); box-shadow: 0 0 14px 2px var(--red-hot); }
+  .split__line::before, .split__line::after { content: ""; position: absolute; left: 50%; width: 16px; height: 16px; border: 3px solid var(--red-hot); background: var(--black); transform: translateX(-50%) rotate(45deg); }
+  .split__line::before { top: 18px; }
+  .split__line::after { bottom: 18px; }
+  .dual { display: flex; align-items: baseline; gap: 12px; font-family: var(--font-head); font-size: clamp(26px, 3vw, 48px); line-height: 1; text-transform: uppercase; margin-top: 16px; }
+  .dual i { font-style: normal; color: var(--red); }
+  .dual span { transition: opacity .1s linear; }
+  .dual__b { color: var(--red); }
+  .who--r .dual { justify-content: flex-end; }
+  .who--r .role { text-align: right; }
+
+  /* ---------- 02 crossfade + name scramble ---------- */
+  .fade .alt { opacity: var(--f, 0); transform: scale(calc(1.06 - var(--f, 0) * .06)); }
+  .fade .civ { transform: scale(calc(1 + var(--f, 0) * .06)); filter: grayscale(var(--f, 0)); }
+  .fade__flash { position: absolute; inset: 0; z-index: 3; background: var(--red-hot); mix-blend-mode: multiply; opacity: var(--flash, 0); pointer-events: none; }
+
+  /* ---------- 03 spray-paint skull ---------- */
+  .solo { display: flex; align-items: center; gap: clamp(28px, 6vw, 110px); justify-content: center; }
+  .solo--r { flex-direction: row-reverse; }
+  .solo .copy { max-width: 420px; }
+  .solo .copy .blurb { color: var(--grey); font-size: 19px; margin-top: 16px; }
+  .skull { position: absolute; z-index: 2; left: 50%; top: 52%; width: 58%; transform: translate(-50%, -50%) rotate(-6deg); overflow: visible; }
+  .skull .stroke { fill: none; stroke: #f4f1ea; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--draw, 0)); }
+  .skull .stroke--dark { stroke: #0b0b0b; stroke-width: 6; }
+  .skull .fill-w { fill: #f4f1ea; opacity: var(--fill, 0); }
+  .skull .fill-b { fill: #0b0b0b; opacity: var(--fill, 0); }
+  .skull .drip { fill: #f4f1ea; transform-box: fill-box; transform-origin: top; transform: scaleY(var(--drip, 0)); }
+  .spray-mist { position: absolute; z-index: 1; inset: 0; background: radial-gradient(circle at 50% 52%, rgba(244,241,234,.18), transparent 55%); opacity: var(--fill, 0); pointer-events: none; }
+
+  /* ---------- 04 shatter ---------- */
+  .shatter { cursor: crosshair; }
+  .shards { position: absolute; inset: 0; z-index: 1; }
+  .shard { position: absolute; inset: 0; background-size: cover; will-change: transform; }
+  .cracks { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+  .cracks polygon { fill: none; vector-effect: non-scaling-stroke; }
+  .cracks .c-dark { stroke: rgba(0,0,0,.7); stroke-width: 3; }
+  .cracks .c-light { stroke: rgba(255,255,255,.9); stroke-width: 1.2; }
+  .shatter__hint { position: absolute; z-index: 3; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 13px; letter-spacing: .2em; text-transform: uppercase; background: rgba(0,0,0,.7); padding: 6px 12px; white-space: nowrap; pointer-events: none; transition: opacity .3s; }
+  .is-broken .shatter__hint { opacity: 0; }
+  .shake { animation: shake .35s linear; }
+  @keyframes shake {
+    15% { transform: translate(-8px, 4px); } 30% { transform: translate(7px, -5px); }
+    45% { transform: translate(-5px, 3px); } 60% { transform: translate(4px, -2px); }
+    80% { transform: translate(-2px, 1px); }
+  }
+  .actions { display: flex; gap: 10px; margin-top: 22px; }
+
+  /* ---------- 05 flip card ---------- */
+  .card { height: var(--frame-h); aspect-ratio: 4 / 5; perspective: 1400px; cursor: pointer; }
+  .card__inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
+  @media (hover: hover) { .card:hover .card__inner { transform: rotateY(180deg); } }
+  .card.is-flipped .card__inner { transform: rotateY(180deg); }
+  .card__face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #111; }
+  .card__face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card__back { transform: rotateY(180deg); }
+  .card__face::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(0,0,0,.9)); z-index: 1; }
+  .card__cap { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 18px; }
+  .card__cap small { display: block; color: var(--red); font-size: 13px; letter-spacing: .25em; text-transform: uppercase; font-weight: 600; }
+  .card__cap strong { display: block; font-family: var(--font-head); font-weight: 400; font-size: clamp(28px, 3vw, 46px); line-height: 1; text-transform: uppercase; margin-top: 4px; }
+  .card__back { outline: 3px solid var(--red); outline-offset: -3px; }
+  .card__back .card__cap strong { color: var(--red-hot); }
+  .card__tip { position: absolute; z-index: 2; top: 14px; right: 14px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; background: rgba(0,0,0,.7); padding: 5px 10px; }
+
+  .outro { padding: 120px var(--pad-x); color: var(--grey); font-size: 20px; border-top: 1px solid #1f1f1f; }
+  .outro b { color: var(--white); }
+  .outro ul { margin: 14px 0 0 20px; }
+
+  @media (max-width: 760px) {
+    :root { --frame-h: 30vh; }
+    .artbar { top: auto; bottom: 12px; right: 12px; }
+    .stage { padding-top: 40px; padding-bottom: 60px; }
+    .label { margin-bottom: 14px; }
+    .label .note { font-size: 15px; }
+    .pair { gap: 14px; }
+    .name, .dual { font-size: 22px; }
+    .role { font-size: 11px; }
+    .solo, .solo--r { flex-direction: column; align-items: flex-start; }
+    .demo--once .pair { flex-direction: column; align-items: center; }
+    .demo--once { --frame-h: 52vh; }
+  }
+</style>
+</head>
+<body>
+
+<div class="artbar" role="group" aria-label="Art style">
+  <span>Art</span>
+  <button type="button" data-art="comic" aria-pressed="true">Comic</button>
+  <button type="button" data-art="irl" aria-pressed="false">IRL</button>
+  <button type="button" data-art="both" aria-pressed="false">Both</button>
+</div>
+
+<header class="intro">
+  <small>// Concepts · Characters section</small>
+  <h1>One man.<br><em>Two identities.</em></h1>
+  <p>Five ways to show Frank Castle / The Punisher and Billy Russo / Jigsaw. The <b>scroll</b> ones play as you scroll; the <b>once</b> ones play when they come into view, and you can trigger them again.</p>
+  <p>Use the <b>Art</b> switch (top right) to compare: <b>Comic</b> uses your comic images, <b>IRL</b> uses show stills, and <b>Both</b> puts the real person on the civilian side and the comic version on the alter-ego side.</p>
+  <p>IRL photos show as placeholders until you add them to <code>concepts/img/irl/</code> as <code>frank-castle.jpg</code>, <code>the-punisher.jpg</code>, <code>billy-russo.jpg</code> and <code>jigsaw.jpg</code>.</p>
+  <ul class="toc">
+    <li><a href="#c1"><b>01</b>Split face<span>scroll</span></a></li>
+    <li><a href="#c2"><b>02</b>Crossfade + name swap<span>scroll</span></a></li>
+    <li><a href="#c3"><b>03</b>Spray-paint skull<span>scroll</span></a></li>
+    <li><a href="#c4"><b>04</b>Shattered glass<span>once · click</span></a></li>
+    <li><a href="#c5"><b>05</b>Flip card<span>hover / tap</span></a></li>
+  </ul>
+</header>
+
+<!-- 01 SPLIT FACE -->
+<section class="demo demo--scroll" id="c1" data-anim="split">
+  <div class="stage">
+    <div class="label"><b>01</b><h2>Split face</h2><span class="tag">scroll</span>
+      <span class="note">One portrait, cut in two. The red line slides across, stops in the middle so you see both halves at once, then finishes the change. Frank and Billy mirror each other: the cut moves in opposite directions.</span></div>
+    <div class="pair">
+      <div class="who">
+        <div class="frame split split--l">
+          <img class="alt" data-img="frank.alt" alt="">
+          <img class="civ" data-img="frank.civ" alt="">
+          <span class="split__line"></span>
+        </div>
+        <div class="dual"><span class="dual__a">Frank Castle</span><i>/</i><span class="dual__b">The Punisher</span></div>
+      </div>
+      <div class="who who--r">
+        <div class="frame split split--r">
+          <img class="alt" data-img="billy.alt" alt="">
+          <img class="civ" data-img="billy.civ" alt="">
+          <span class="split__line"></span>
+        </div>
+        <div class="dual"><span class="dual__b">Jigsaw</span><i>/</i><span class="dual__a">Billy Russo</span></div>
+      </div>
+    </div>
+    <div class="meter"><i></i><em>keep scrolling</em></div>
+  </div>
+</section>
+
+<!-- 02 CROSSFADE + NAME SWAP -->
+<section class="demo demo--scroll" id="c2" data-anim="fade">
+  <div class="stage">
+    <div class="label"><b>02</b><h2>Crossfade + name swap</h2><span class="tag">scroll</span>
+      <span class="note">The photo fades from the man to the alter ego, with a red flash at the turning point, and the name scrambles into the new one, using the same scramble as The Show heading. Scroll back up and it changes back.</span></div>
+    <div class="pair">
+      <div class="who">
+        <div class="frame fade">
+          <img class="civ" data-img="frank.civ" alt="">
+          <img class="alt" data-img="frank.alt" alt="">
+          <span class="fade__flash"></span>
+        </div>
+        <p class="name" data-who="frank">Frank Castle</p>
+        <p class="role" data-role="frank">Ex-Marine · Husband · Father</p>
+      </div>
+      <div class="who">
+        <div class="frame fade">
+          <img class="civ" data-img="billy.civ" alt="">
+          <img class="alt" data-img="billy.alt" alt="">
+          <span class="fade__flash"></span>
+        </div>
+        <p class="name" data-who="billy">Billy Russo</p>
+        <p class="role" data-role="billy">Ex-Marine · Anvil CEO</p>
+      </div>
+    </div>
+    <div class="meter"><i></i><em>keep scrolling</em></div>
+  </div>
+</section>
+
+<!-- 03 SPRAY-PAINT SKULL -->
+<section class="demo demo--scroll" id="c3" data-anim="spray">
+  <div class="stage">
+    <div class="label"><b>03</b><h2>Spray-paint skull</h2><span class="tag">scroll · Frank</span>
+      <span class="note">The skull gets sprayed over Frank's photo stroke by stroke, fills in, starts to drip, and then his name changes. It works like a tag on a wall.</span></div>
+    <div class="solo">
+      <div class="frame spray">
+        <img data-img="frank.civ" alt="">
+        <span class="spray-mist"></span>
+        <svg class="skull" viewBox="0 0 200 250" aria-hidden="true">
+          <defs>
+            <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="5"/>
+              <feGaussianBlur stdDeviation=".5"/>
+            </filter>
+          </defs>
+          <g filter="url(#rough)">
+            <!-- fills -->
+            <path class="fill-w" d="M100 12 C46 12 20 52 22 102 C23 132 34 150 50 160 L56 236 L144 236 L150 160 C166 150 177 132 178 102 C180 52 154 12 100 12 Z"/>
+            <path class="fill-b" d="M40 96 L90 110 L82 134 L50 128 Z"/>
+            <path class="fill-b" d="M160 96 L110 110 L118 134 L150 128 Z"/>
+            <path class="fill-b" d="M100 132 L90 156 L110 156 Z"/>
+            <path class="fill-b" d="M70 168 h5 v62 h-5 Z M86 168 h5 v66 h-5 Z M102 168 h5 v66 h-5 Z M118 168 h5 v62 h-5 Z"/>
+            <!-- strokes, drawn in order -->
+            <path class="stroke" pathLength="1" d="M100 12 C46 12 20 52 22 102 C23 132 34 150 50 160 L56 236 L144 236 L150 160 C166 150 177 132 178 102 C180 52 154 12 100 12 Z"/>
+            <path class="stroke" pathLength="1" d="M40 96 L90 110 L82 134 L50 128 Z M160 96 L110 110 L118 134 L150 128 Z"/>
+            <path class="stroke" pathLength="1" d="M100 132 L90 156 L110 156 Z"/>
+            <path class="stroke stroke--dark" pathLength="1" d="M72 168 V230 M88 168 V234 M104 168 V234 M120 168 V230"/>
+            <!-- drips -->
+            <rect class="drip" x="62" y="234" width="4" height="40" rx="2"/>
+            <rect class="drip" x="97" y="234" width="5" height="62" rx="2.5"/>
+            <rect class="drip" x="134" y="234" width="4" height="30" rx="2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="copy">
+        <p class="name" data-who="frank-spray">Frank Castle</p>
+        <p class="role" data-role="frank-spray">Ex-Marine · Husband · Father</p>
+        <p class="blurb">The skull only works for Frank. For Billy, use 04 (the shattered glass) instead.</p>
+      </div>
+    </div>
+    <div class="meter"><i></i><em>keep scrolling</em></div>
+  </div>
+</section>
+
+<!-- 04 SHATTERED GLASS -->
+<section class="demo demo--once" id="c4" data-anim="shatter">
+  <div class="stage">
+    <div class="label"><b>04</b><h2>Shattered glass</h2><span class="tag">once · click</span>
+      <span class="note">Billy's face cracks like a mirror and the pieces fall away to show Jigsaw. It breaks by itself the first time it's on screen. After that, click anywhere on the picture and it breaks from the point you clicked.</span></div>
+    <div class="solo solo--r">
+      <div class="frame shatter" id="shatterFrame">
+        <img data-img="billy.alt" alt="">
+        <div class="shards"></div>
+        <svg class="cracks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <span class="shatter__hint">Click to break</span>
+      </div>
+      <div class="copy">
+        <p class="name" data-who="billy-shatter">Billy Russo</p>
+        <p class="role" data-role="billy-shatter">Ex-Marine · Anvil CEO</p>
+        <div class="actions">
+          <button class="btn" type="button" id="breakBtn">Break</button>
+          <button class="btn btn--ghost" type="button" id="rebuildBtn">Rebuild</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 FLIP CARD -->
+<section class="demo demo--once" id="c5" data-anim="flip">
+  <div class="stage">
+    <div class="label"><b>05</b><h2>Flip card</h2><span class="tag">hover / tap</span>
+      <span class="note">Hover (or tap on a phone) to flip from the man to the alter ego. It's the simplest option, it covers the rubric's hover/touch interaction, and it would work for the other characters' cards too.</span></div>
+    <div class="pair">
+      <div class="card" tabindex="0">
+        <div class="card__inner">
+          <div class="card__face card__front">
+            <img data-img="frank.civ" alt="Frank Castle">
+            <span class="card__tip">Hover / tap</span>
+            <div class="card__cap"><small>Ex-Marine</small><strong>Frank Castle</strong></div>
+          </div>
+          <div class="card__face card__back">
+            <img data-img="frank.alt" alt="The Punisher">
+            <div class="card__cap"><small>Vigilante</small><strong>The Punisher</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" tabindex="0">
+        <div class="card__inner">
+          <div class="card__face card__front">
+            <img data-img="billy.civ" alt="Billy Russo">
+            <span class="card__tip">Hover / tap</span>
+            <div class="card__cap"><small>Anvil CEO</small><strong>Billy Russo</strong></div>
+          </div>
+          <div class="card__face card__back">
+            <img data-img="billy.alt" alt="Jigsaw">
+            <div class="card__cap"><small>Scarred · Out for revenge</small><strong>Jigsaw</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="outro">
+  <p><b>Mix-and-match ideas:</b></p>
+  <ul>
+    <li>01 split face for both: clearest "one man, two identities" message.</li>
+    <li>03 skull for Frank + 04 shatter for Billy: each gets an effect that suits his story.</li>
+    <li>05 flip cards for the rest of the cast, so the section stays consistent.</li>
+  </ul>
+</footer>
+
+<script>
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+  /* ---------- character text ---------- */
+  const TEXT = {
+    frank: { civ: ["Frank Castle", "Ex-Marine · Husband · Father"], alt: ["The Punisher", "Vigilante"] },
+    billy: { civ: ["Billy Russo", "Ex-Marine · Anvil CEO"], alt: ["Jigsaw", "Scarred · Out for revenge"] }
+  };
+
+  /* ---------- art sets ---------- */
+  const ART = {
+    comic: {
+      "frank.civ": { src: "img/comic/frank-castle.jpg", pos: "60% 35%" },
+      "frank.alt": { src: "img/comic/the-punisher.jpg", pos: "60% 25%" },
+      "billy.civ": { src: "img/comic/billy-russo.jpg", pos: "60% 30%" },
+      "billy.alt": { src: "img/comic/jigsaw.jpg", pos: "62% 40%" }
+    },
+    irl: {
+      "frank.civ": { src: "img/irl/frank-castle.jpg", pos: "50% 30%" },
+      "frank.alt": { src: "img/irl/the-punisher.jpg", pos: "50% 30%" },
+      "billy.civ": { src: "img/irl/billy-russo.jpg", pos: "50% 30%" },
+      "billy.alt": { src: "img/irl/jigsaw.jpg", pos: "50% 30%" }
+    }
+  };
+  ART.both = {
+    "frank.civ": ART.irl["frank.civ"], "frank.alt": ART.comic["frank.alt"],
+    "billy.civ": ART.irl["billy.civ"], "billy.alt": ART.comic["billy.alt"]
+  };
+  const LABELS = { "frank.civ": "Frank Castle", "frank.alt": "The Punisher", "billy.civ": "Billy Russo", "billy.alt": "Jigsaw" };
+
+  function placeholder(label) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='1000'><rect width='800' height='1000' fill='#151515'/><rect x='30' y='30' width='740' height='940' fill='none' stroke='#c1121f' stroke-width='4' stroke-dasharray='18 14'/><text x='400' y='450' fill='#f2f2f2' font-family='Impact, Anton, sans-serif' font-size='70' text-anchor='middle'>IRL PHOTO</text><text x='400' y='530' fill='#c1121f' font-family='Impact, Anton, sans-serif' font-size='46' text-anchor='middle'>${label.toUpperCase()}</text><text x='400' y='600' fill='#9a9a9a' font-family='Arial' font-size='26' text-anchor='middle'>add to concepts/img/irl/</text></svg>`;
+    return "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+
+  // Check each file exists; fall back to a placeholder if it doesn't
+  function resolve(key, set) {
+    const { src, pos } = set[key];
+    return new Promise(res => {
+      const im = new Image();
+      im.onload = () => res({ src, pos });
+      im.onerror = () => res({ src: placeholder(LABELS[key]), pos: "50% 50%" });
+      im.src = src;
+    });
+  }
+
+  async function applyArt(mode) {
+    const set = ART[mode];
+    const keys = Object.keys(LABELS);
+    const resolved = Object.fromEntries(await Promise.all(keys.map(async k => [k, await resolve(k, set)])));
+    document.querySelectorAll("[data-img]").forEach(el => {
+      const r = resolved[el.dataset.img];
+      if (el.tagName === "IMG") {
+        el.src = r.src;
+        el.style.objectPosition = r.pos;
+      } else {
+        el.style.backgroundImage = `url("${r.src}")`;
+        el.style.backgroundPosition = r.pos;
+      }
+    });
+    document.querySelectorAll(".artbar button").forEach(b => b.setAttribute("aria-pressed", b.dataset.art === mode));
+  }
+  document.querySelectorAll(".artbar button").forEach(b => b.addEventListener("click", () => applyArt(b.dataset.art)));
+
+  /* ---------- scramble (same as The Show heading) ---------- */
+  const glyphs = "!<>-_\\/[]{}=+*^?#ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  function scrambleTo(el, text) {
+    if (el.dataset.target === text) return;
+    el.dataset.target = text;
+    cancelAnimationFrame(el._raf);
+    const plan = [...text].map(ch => ({ ch, end: 6 + Math.floor(Math.random() * 26) }));
+    let frame = 0;
+    const step = () => {
+      let out = "", done = 0;
+      plan.forEach(q => {
+        if (q.ch === " " || frame >= q.end) { out += q.ch; done++; }
+        else out += `<span class="dud">${glyphs[Math.floor(Math.random() * glyphs.length)]}</span>`;
+      });
+      el.innerHTML = out;
+      frame++;
+      if (done < plan.length) el._raf = requestAnimationFrame(step);
+    };
+    step();
+  }
+  function setIdentity(key, who, side) {
+    const nameEl = document.querySelector(`[data-who="${key}"]`);
+    const roleEl = document.querySelector(`[data-role="${key}"]`);
+    scrambleTo(nameEl, TEXT[who][side][0]);
+    roleEl.textContent = TEXT[who][side][1];
+  }
+
+  /* ---------- scroll-driven concepts ---------- */
+  const splitFrames = [...document.querySelectorAll("#c1 .split")];
+  const splitDuals = [...document.querySelectorAll("#c1 .dual")];
+  const fadeFrames = [...document.querySelectorAll("#c2 .fade")];
+  const sprayFrame = document.querySelector("#c3 .spray");
+  const skullStrokes = [...document.querySelectorAll(".skull .stroke")];
+  let fadeSide = "civ", spraySide = "civ";
+
+  const scrollAnims = {
+    split(p) {
+      // 0 → 0.35: move to the middle · hold · 0.65 → 1: finish
+      const f = p < 0.35 ? (p / 0.35) * 0.5 : p < 0.65 ? 0.5 : 0.5 + ((p - 0.65) / 0.35) * 0.5;
+      splitFrames.forEach(fr => {
+        const x = fr.classList.contains("split--l") ? 100 - f * 100 : f * 100;
+        fr.style.setProperty("--x", x + "%");
+      });
+      splitDuals.forEach(d => {
+        d.querySelector(".dual__a").style.opacity = 1 - f * 0.8;
+        d.querySelector(".dual__b").style.opacity = 0.2 + f * 0.8;
+      });
+    },
+    fade(p) {
+      const f = smooth(0.35, 0.65, p);
+      const flash = clamp(1 - Math.abs(p - 0.5) * 12) * 0.85;
+      fadeFrames.forEach(fr => { fr.style.setProperty("--f", f); fr.style.setProperty("--flash", flash); });
+      const side = p > 0.5 ? "alt" : "civ";
+      if (side !== fadeSide) {
+        fadeSide = side;
+        setIdentity("frank", "frank", side);
+        setIdentity("billy", "billy", side);
+      }
+    },
+    spray(p) {
+      // three stroke groups drawn one after another, then fill, then drips
+      skullStrokes.forEach((s, i) => s.style.setProperty("--draw", clamp((p - i * 0.15) / 0.2)));
+      sprayFrame.style.setProperty("--fill", smooth(0.45, 0.6, p));
+      sprayFrame.style.setProperty("--drip", smooth(0.58, 0.85, p));
+      const side = p > 0.7 ? "alt" : "civ";
+      if (side !== spraySide) { spraySide = side; setIdentity("frank-spray", "frank", side); }
+    }
+  };
+
+  const scrollDemos = [...document.querySelectorAll(".demo--scroll")];
+  function tick() {
+    scrollDemos.forEach(sec => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.bottom < -200 || rect.top > innerHeight + 200) return;
+      const p = clamp(-rect.top / (rect.height - innerHeight));
+      sec.querySelector(".meter").style.setProperty("--p", p);
+      scrollAnims[sec.dataset.anim](p);
+    });
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- 04 shatter ---------- */
+  const shatterFrame = document.getElementById("shatterFrame");
+  const shardBox = shatterFrame.querySelector(".shards");
+  const cracks = shatterFrame.querySelector(".cracks");
+  const N = 6;
+  let shards = [], broken = false;
+
+  function buildShards() {
+    // jittered grid of points; edges stay straight
+    const pts = [];
+    for (let i = 0; i <= N; i++) {
+      pts[i] = [];
+      for (let j = 0; j <= N; j++) {
+        const edge = i === 0 || j === 0 || i === N || j === N;
+        const jit = edge ? 0 : (100 / N) * 0.38;
+        pts[i][j] = [
+          clamp(j / N * 100 + (Math.random() * 2 - 1) * jit, 0, 100),
+          clamp(i / N * 100 + (Math.random() * 2 - 1) * jit, 0, 100)
+        ];
+      }
+    }
+    const tris = [];
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const a = pts[i][j], b = pts[i][j + 1], c = pts[i + 1][j + 1], d = pts[i + 1][j];
+        if ((i + j) % 2) { tris.push([a, b, c], [a, c, d]); }
+        else { tris.push([a, b, d], [b, c, d]); }
+      }
+    }
+    shardBox.innerHTML = "";
+    let lines = "";
+    shards = tris.map(t => {
+      const el = document.createElement("div");
+      el.className = "shard";
+      el.dataset.img = "billy.civ";
+      el.style.clipPath = `polygon(${t.map(p => `${p[0]}% ${p[1]}%`).join(",")})`;
+      shardBox.appendChild(el);
+      const pts = t.map(p => p.join(",")).join(" ");
+      lines += `<polygon class="c-dark" points="${pts}"/><polygon class="c-light" points="${pts}"/>`;
+      return { el, cx: (t[0][0] + t[1][0] + t[2][0]) / 3, cy: (t[0][1] + t[1][1] + t[2][1]) / 3 };
+    });
+    cracks.innerHTML = lines;
+  }
+
+  function shatter(x = 60, y = 32) {
+    if (broken) return;
+    broken = true;
+    shatterFrame.classList.add("is-broken");
+    const { width: W, height: H } = shatterFrame.getBoundingClientRect();
+
+    // 1. cracks spread out from the impact point
+    cracks.style.opacity = 1;
+    cracks.animate(
+      [{ clipPath: `circle(0% at ${x}% ${y}%)` }, { clipPath: `circle(150% at ${x}% ${y}%)` }],
+      { duration: 380, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" }
+    );
+    shatterFrame.classList.remove("shake"); void shatterFrame.offsetWidth; shatterFrame.classList.add("shake");
+
+    // 2. shards fall, closest to the impact first
+    shards.forEach(s => {
+      const dist = Math.hypot(s.cx - x, s.cy - y);
+      const push = (s.cx - x) / 100 * W * 0.5;
+      s.el.animate(
+        [
+          { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+          { transform: `translate(${push * 0.2}px, ${-8 - Math.random() * 14}px) rotate(${(Math.random() - .5) * 8}deg)`, opacity: 1, offset: 0.15 },
+          { transform: `translate(${push + (Math.random() - .5) * 80}px, ${H * 1.4 + Math.random() * 120}px) rotate(${(Math.random() - .5) * 140}deg)`, opacity: 0 }
+        ],
+        { duration: 900 + Math.random() * 500, delay: 450 + dist * 7, easing: "cubic-bezier(.45,0,.9,.55)", fill: "forwards" }
+      );
+    });
+    setTimeout(() => cracks.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }), 500);
+    setTimeout(() => setIdentity("billy-shatter", "billy", "alt"), 700);
+  }
+
+  function rebuild() {
+    broken = false;
+    shatterFrame.classList.remove("is-broken");
+    shards.forEach(s => s.el.getAnimations().forEach(a => a.cancel()));
+    cracks.getAnimations().forEach(a => a.cancel());
+    cracks.style.opacity = 0;
+    buildShards();                                         // new random crack pattern each time
+    applyArt(document.querySelector(".artbar [aria-pressed='true']").dataset.art);
+    setIdentity("billy-shatter", "billy", "civ");
+  }
+
+  shatterFrame.addEventListener("click", e => {
+    const r = shatterFrame.getBoundingClientRect();
+    shatter((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+  });
+  document.getElementById("breakBtn").addEventListener("click", () => shatter());
+  document.getElementById("rebuildBtn").addEventListener("click", rebuild);
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { setTimeout(() => shatter(), 700); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.6 });
+  io.observe(shatterFrame);
+
+  /* ---------- 05 flip: tap / keyboard support ---------- */
+  document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", () => card.classList.toggle("is-flipped"));
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.classList.toggle("is-flipped"); } });
+  });
+
+  /* ---------- start ---------- */
+  buildShards();
+  applyArt("comic");
+  tick();
+</script>
+</body>
+</html>

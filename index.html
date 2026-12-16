@@ -113,6 +113,31 @@
     </div>
   </section>
 
+  <!-- ========== EPISODES ========== -->
+  <section class="episodes" id="episodes">
+    <div class="episodes__head">
+      <div>
+        <p class="episodes__kicker">// Episodes</p>
+        <h2 class="episodes__title">Two tours of <span>duty.</span></h2>
+      </div>
+
+      <!-- Season tabs (built by JS from the seasons array in data.js) -->
+      <div class="episodes__tabs" id="seasonTabs" role="tablist" aria-label="Seasons"></div>
+    </div>
+
+    <p class="episodes__summary" id="seasonSummary"></p>
+
+    <div class="episodes__track-wrap">
+      <ol class="episodes__track" id="episodeTrack" role="tabpanel"></ol>
+    </div>
+
+    <div class="episodes__controls">
+      <button class="episodes__arrow" id="epPrev" type="button" aria-label="Previous episodes">←</button>
+      <span class="episodes__count" id="episodeCount"></span>
+      <button class="episodes__arrow" id="epNext" type="button" aria-label="Next episodes">→</button>
+    </div>
+  </section>
+
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
 </body>

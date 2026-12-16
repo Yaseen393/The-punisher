@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character | The Punisher</title>
+  <meta name="description" content="Character files from The Punisher.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========== NAV ========== -->
+  <header class="nav is-scrolled" id="nav">
+    <a href="index.html" class="nav__logo" aria-label="The Punisher home">
+      <img src="assets/images/logo.svg" alt="The Punisher" width="44" height="44">
+    </a>
+
+    <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+
+    <nav class="nav__strip" id="navMenu">
+      <ul>
+        <li><a href="index.html#show">Show</a></li>
+        <li><a href="index.html#characters">Characters</a></li>
+        <li><a href="index.html#episodes">Episodes</a></li>
+        <li><a href="index.html#merch">Merch</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ========== PROFILE (filled in by js/character.js) ========== -->
+  <main class="profile" id="profile">
+    <div class="profile__media">
+      <div class="profile__frame" id="profileFrame">
+        <img class="profile__img profile__img--civ" id="profileImg" src="" alt="">
+        <img class="profile__img profile__img--alt" id="profileAltImg" src="" alt="">
+        <span class="profile__flash"></span>
+      </div>
+      <button class="profile__switch" id="profileSwitch" type="button" aria-pressed="false" hidden>
+        Switch identity
+      </button>
+    </div>
+
+    <div class="profile__info">
+      <p class="profile__file" id="profileFile">// Case file</p>
+      <h1 class="profile__name" id="profileName"></h1>
+      <p class="profile__alias" id="profileAlias"></p>
+
+      <dl class="profile__meta">
+        <div><dt>Played by</dt><dd id="profileActor"></dd></div>
+        <div><dt>Role</dt><dd id="profileRole"></dd></div>
+      </dl>
+
+      <p class="profile__short" id="profileShort"></p>
+      <p class="profile__bio" id="profileBio"></p>
+
+      <a class="btn btn--ghost profile__back" href="index.html#characters">← Back to characters</a>
+    </div>
+  </main>
+
+  <!-- ========== OTHER FILES ========== -->
+  <section class="others">
+    <h2 class="others__title">Other files</h2>
+    <ul class="others__grid" id="othersGrid"></ul>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/character.js"></script>
+</body>
+</html>

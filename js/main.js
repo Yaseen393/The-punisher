@@ -272,3 +272,65 @@ function updateIdentity() {
 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   updateIdentity();
 }
+
+
+// =========================================================
+// EPISODES (built from the seasons array in data.js)
+// =========================================================
+const seasonTabs = document.getElementById("seasonTabs");
+const seasonSummary = document.getElementById("seasonSummary");
+const episodeTrack = document.getElementById("episodeTrack");
+const episodeCount = document.getElementById("episodeCount");
+
+// ---------- Season tabs ----------
+seasonTabs.innerHTML = seasons.map((s, i) => `
+  <button class="season-tab" type="button" role="tab" data-season="${i}" aria-selected="false">
+    Season ${s.number}<small>${s.year}</small>
+  </button>
+`).join("");
+
+function showSeason(i) {
+  const season = seasons[i];
+
+  seasonTabs.querySelectorAll(".season-tab").forEach((tab) => {
+    tab.setAttribute("aria-selected", tab.dataset.season === String(i));
+  });
+
+  seasonSummary.textContent = season.summary;
+  episodeCount.textContent = `${season.episodes.length} episodes · ${season.year}`;
+
+  // each card gets --i so they animate in one after another
+  episodeTrack.innerHTML = season.episodes.map((title, e) => {
+    const num = String(e + 1).padStart(2, "0");
+    return `
+      <li class="ep" style="--i: ${e}">
+        <div class="ep__thumb">
+          <img src="assets/episodes/${season.number}x${num}.jpg" alt="Still from ${title}" loading="lazy">
+          <span class="ep__num">${num}</span>
+        </div>
+        <div class="ep__body">
+          <span class="ep__code">S${season.number} · E${num}</span>
+          <h3 class="ep__title">${title}</h3>
+        </div>
+      </li>
+    `;
+  }).join("");
+
+  episodeTrack.scrollTo({ left: 0 });
+}
+
+seasonTabs.addEventListener("click", (e) => {
+  const tab = e.target.closest(".season-tab");
+  if (tab) showSeason(Number(tab.dataset.season));
+});
+
+// ---------- Arrows scroll the track by about two cards ----------
+function scrollEpisodes(direction) {
+  const card = episodeTrack.querySelector(".ep");
+  const step = card ? (card.offsetWidth + 18) * 2 : 400;
+  episodeTrack.scrollBy({ left: step * direction, behavior: "smooth" });
+}
+document.getElementById("epPrev").addEventListener("click", () => scrollEpisodes(-1));
+document.getElementById("epNext").addEventListener("click", () => scrollEpisodes(1));
+
+showSeason(0);

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text animation concepts · The Show</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f2f2f2;
+    --grey: #9a9a9a;
+    --red: #c1121f;
+    --red-hot: #e01b2a;
+    --paper: #e8e2d4;
+    --font-head: "Anton", Impact, sans-serif;
+    --font-body: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --font-type: "Special Elite", "Courier New", monospace;
+    --pad-x: clamp(20px, 6vw, 96px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: var(--font-body); overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--red); }
+
+  /* ---------- intro ---------- */
+  .intro { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; padding: 80px var(--pad-x); }
+  .intro small { color: var(--red); letter-spacing: .3em; text-transform: uppercase; font-weight: 600; }
+  .intro h1 { font-family: var(--font-head); font-size: clamp(56px, 9vw, 140px); line-height: .9; text-transform: uppercase; margin: 12px 0 20px; }
+  .intro p { color: var(--grey); font-size: 22px; max-width: 58ch; }
+  .toc { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 40px; max-width: 1000px; }
+  .toc a { display: flex; gap: 12px; align-items: baseline; color: var(--white); text-decoration: none; border: 1px solid #2a2a2a; padding: 12px 16px; font-size: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; transition: border-color .2s, background .2s; }
+  .toc a:hover { border-color: var(--red); background: #140405; }
+  .toc a b { font-family: var(--font-head); color: var(--red); font-weight: 400; }
+  .toc a span { margin-left: auto; font-size: 12px; color: var(--grey); letter-spacing: .15em; }
+
+  /* ---------- demo shell ---------- */
+  .demo { border-top: 1px solid #1f1f1f; position: relative; }
+  .demo--scroll { height: 280vh; }
+  .stage { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--pad-x); overflow: hidden; }
+  .demo--once .stage { position: relative; height: auto; min-height: 100vh; }
+
+  .label { display: flex; flex-wrap: wrap; gap: 14px; align-items: baseline; margin-bottom: 36px; }
+  .label b { font-family: var(--font-head); font-weight: 400; color: var(--red); font-size: 30px; }
+  .label h2 { font-size: 26px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .label .tag { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--grey); border: 1px solid #333; padding: 3px 8px; }
+  .label .note { flex-basis: 100%; color: var(--grey); font-size: 17px; max-width: 70ch; }
+
+  .meter { position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 36px; height: 2px; background: #222; }
+  .meter i { display: block; height: 100%; background: var(--red); transform-origin: left; transform: scaleX(var(--p, 0)); }
+  .meter em { position: absolute; right: 0; top: 10px; font-style: normal; font-size: 12px; letter-spacing: .2em; color: var(--grey); text-transform: uppercase; }
+
+  .replay { position: absolute; right: var(--pad-x); bottom: 36px; background: none; border: 1px solid var(--red); color: var(--white); font: 600 14px var(--font-body); letter-spacing: .2em; text-transform: uppercase; padding: 10px 18px; cursor: pointer; transition: background .2s; }
+  .replay:hover { background: var(--red); }
+
+  .para { font-size: clamp(24px, 2.7vw, 42px); line-height: 1.35; font-weight: 500; max-width: 34ch; }
+
+  /* ---------- 1. redacted ---------- */
+  .file { background: var(--paper); color: #141414; padding: clamp(24px, 4vw, 56px); max-width: 980px; position: relative; box-shadow: 0 30px 60px rgba(0,0,0,.6); }
+  .file::before { content: "CLASSIFIED // EYES ONLY"; position: absolute; top: 14px; right: 18px; font: 14px var(--font-type); color: var(--red); letter-spacing: .1em; }
+  .file .para { font-family: var(--font-type); font-size: clamp(20px, 2.2vw, 32px); max-width: none; font-weight: 400; }
+  .redact .w { position: relative; }
+  .redact .w::after { content: ""; position: absolute; left: -.08em; right: -.08em; top: .12em; bottom: .02em; background: #0b0b0b; transform-origin: right; transform: scaleX(calc(1 - var(--r, 0))); }
+
+  /* ---------- 2. typewriter ---------- */
+  .type { position: relative; font-family: var(--font-type); font-size: clamp(22px, 2.4vw, 36px); line-height: 1.5; max-width: 36ch; }
+  .type .ghost { visibility: hidden; }
+  .type .live { position: absolute; inset: 0; }
+  .type .date { display: block; color: var(--red); font-size: .7em; margin-bottom: .6em; letter-spacing: .1em; }
+  .cursor { display: inline-block; width: .55em; height: 1.05em; background: var(--red); vertical-align: -.15em; margin-left: 2px; animation: blink .8s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .sound-toggle { position: absolute; right: var(--pad-x); bottom: 70px; background: none; border: 1px solid #444; color: var(--grey); font: 600 14px var(--font-body); letter-spacing: .2em; text-transform: uppercase; padding: 10px 18px; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+  .sound-toggle:hover { border-color: var(--red); color: var(--white); }
+  .sound-toggle[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: var(--white); }
+
+  /* ---------- 3. ink bleed ---------- */
+  .ink .w { display: inline-block; filter: blur(calc((1 - var(--r, 0)) * 12px)); opacity: calc(.08 + var(--r, 0) * .92); transform: scale(calc(1.08 - var(--r, 0) * .08)); }
+
+  /* ---------- 4. redline ---------- */
+  .redline { color: #5a5a5a; transition: color .2s; }
+  .redline mark { background: none; color: inherit; position: relative; white-space: nowrap; transition: color .3s; }
+  .redline mark::after { content: ""; position: absolute; left: -2px; right: -2px; height: 4px; background: var(--red); transform-origin: left; transform: scaleX(var(--r, 0)) rotate(-1deg); }
+  .redline mark.u::after { bottom: -.08em; }
+  .redline mark.s::after { top: 52%; height: 5px; }
+  .redline mark.on { color: var(--white); }
+  .redline mark.s.on { color: var(--grey); }
+
+  /* ---------- 5. scramble ---------- */
+  .scramble-h { font-family: var(--font-head); font-size: clamp(80px, 14vw, 230px); line-height: .9; text-transform: uppercase; }
+  .scramble-h .dud { color: var(--red); }
+  .scramble-sub { font-family: var(--font-type); color: var(--grey); font-size: clamp(16px, 1.6vw, 22px); margin-top: 18px; letter-spacing: .08em; }
+  .scramble-sub .dud { color: var(--red); }
+
+  /* ---------- 6. stamp slam ---------- */
+  .stamps { display: flex; flex-wrap: wrap; gap: clamp(20px, 3vw, 48px); align-items: center; }
+  .stamp { font-family: var(--font-head); text-transform: uppercase; color: var(--red); border: 5px solid var(--red); padding: .12em .4em; font-size: clamp(40px, 5.5vw, 88px); line-height: 1; opacity: 0; transform: rotate(var(--rot)) scale(2.6); mix-blend-mode: screen; }
+  .stamp:nth-child(1) { --rot: -7deg; }
+  .stamp:nth-child(2) { --rot: 4deg; }
+  .stamp:nth-child(3) { --rot: -3deg; }
+  .is-on .stamp { animation: slam .45s cubic-bezier(.5, 0, .75, 0) forwards; }
+  .is-on .stamp:nth-child(2) { animation-delay: .45s; }
+  .is-on .stamp:nth-child(3) { animation-delay: .9s; }
+  @keyframes slam {
+    0%   { opacity: 0; transform: rotate(var(--rot)) scale(2.6); }
+    70%  { opacity: 1; transform: rotate(var(--rot)) scale(.94); }
+    100% { opacity: .92; transform: rotate(var(--rot)) scale(1); }
+  }
+  .shake { animation: shake .25s linear; }
+  @keyframes shake {
+    20% { transform: translate(-6px, 3px); }
+    40% { transform: translate(5px, -4px); }
+    60% { transform: translate(-3px, 2px); }
+    80% { transform: translate(2px, -1px); }
+  }
+
+  /* ---------- 7. line mask rise ---------- */
+  .rise { font-family: var(--font-head); font-size: clamp(64px, 11vw, 180px); line-height: .92; text-transform: uppercase; }
+  .rise .line { display: block; overflow: hidden; padding-bottom: .04em; }
+  .rise .line span { display: block; transform: translateY(110%); }
+  .rise .line:last-child { color: var(--red); }
+  .is-on .rise .line span { transform: none; transition: transform 1s cubic-bezier(.2, .85, .2, 1); }
+  .is-on .rise .line:nth-child(2) span { transition-delay: .15s; }
+  .is-on .rise .line:nth-child(3) span { transition-delay: .3s; }
+
+  /* ---------- 8. gunshot flicker ---------- */
+  .flash-wrap { position: relative; }
+  .flash-wrap::before { content: ""; position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
+  .flicker { font-family: var(--font-head); font-size: clamp(60px, 10vw, 170px); line-height: .92; text-transform: uppercase; opacity: 0; }
+  .flicker span { color: var(--red); }
+  .is-on .flicker { animation: flicker 1.4s linear forwards; }
+  .is-on .flash-wrap::before { animation: muzzle 1.4s linear forwards; }
+  @keyframes flicker {
+    0%   { opacity: 0; }
+    3%   { opacity: 1; text-shadow: 0 0 40px var(--red-hot); }
+    7%   { opacity: 0; }
+    14%  { opacity: 1; text-shadow: 0 0 30px var(--red-hot); }
+    17%  { opacity: .15; }
+    26%  { opacity: 1; text-shadow: 0 0 20px var(--red); }
+    40%  { text-shadow: none; }
+    100% { opacity: 1; }
+  }
+  @keyframes muzzle {
+    0% { opacity: 0; } 2% { opacity: .55; } 6% { opacity: 0; }
+    13% { opacity: .35; } 17% { opacity: 0; } 100% { opacity: 0; }
+  }
+
+  .outro { padding: 120px var(--pad-x); color: var(--grey); font-size: 20px; border-top: 1px solid #1f1f1f; }
+  .outro b { color: var(--white); }
+
+  @media (max-width: 760px) {
+    .demo--scroll { height: 240vh; }
+    .replay, .meter { bottom: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <small>// Concepts · The Show section</small>
+  <h1>Text animations</h1>
+  <p>Eight options for the text in "The Show". The <b style="color:var(--white)">scroll</b> ones play as you scroll, so take it slowly. The <b style="color:var(--white)">once</b> ones play when they come into view, and each has a replay button.</p>
+  <ul class="toc">
+    <li><a href="#c1"><b>01</b>Redacted reveal<span>scroll</span></a></li>
+    <li><a href="#c2"><b>02</b>War journal typewriter<span>scroll</span></a></li>
+    <li><a href="#c3"><b>03</b>Ink bleed<span>scroll</span></a></li>
+    <li><a href="#c4"><b>04</b>Redline marks<span>scroll</span></a></li>
+    <li><a href="#c5"><b>05</b>Scramble decode<span>once</span></a></li>
+    <li><a href="#c6"><b>06</b>Stamp slam<span>once</span></a></li>
+    <li><a href="#c7"><b>07</b>Line mask rise<span>once</span></a></li>
+    <li><a href="#c8"><b>08</b>Gunshot flicker<span>once</span></a></li>
+  </ul>
+</header>
+
+<!-- 01 REDACTED -->
+<section class="demo demo--scroll" id="c1" data-anim="redact">
+  <div class="stage">
+    <div class="label"><b>01</b><h2>Redacted reveal</h2><span class="tag">scroll · random</span>
+      <span class="note">Black bars come off the case file in a random order as you scroll. Reload the page and the order changes, so this one also covers the random element.</span></div>
+    <div class="file"><p class="para redact js-words">After his wife and children are killed in a shootout in Central Park, former Marine Frank Castle goes to war with the criminals responsible, and finds a conspiracy that reaches back to his own unit.</p></div>
+    <div class="meter"><i></i><em>keep scrolling</em></div>
+  </div>
+</section>
+
+<!-- 02 TYPEWRITER -->
+<section class="demo demo--scroll" id="c2" data-anim="type">
+  <div class="stage">
+    <div class="label"><b>02</b><h2>War journal typewriter</h2><span class="tag">scroll</span>
+      <span class="note">The text types out as you scroll, like Frank writing in his journal. Scroll back up and it un-types. Turn the sound on first: browsers block audio until you click something.</span></div>
+    <div class="type js-type">
+      <div class="ghost"></div>
+      <div class="live"></div>
+    </div>
+    <button class="sound-toggle" type="button" aria-pressed="false">Sound: off</button>
+    <div class="meter"><i></i><em>keep scrolling</em></div>
+  </div>
+</section>
+
+<!-- 03 INK BLEED -->
+<section class="demo demo--scroll" id="c3" data-anim="ink">
+  <div class="stage">
+    <div class="label"><b>03</b><h2>Ink bleed</h2><span class="tag">scroll</span>
+      <span class="note">Words start blurred and faint, then sharpen one after another, like ink soaking into paper.</span></div>
+    <p class="para ink js-words">Two seasons. One man with nothing left to lose. Netflix's The Punisher strips the vigilante story down to grief, guilt and the cost of a war that never really ended.</p>
+    <div class="meter"><i></i><em>keep scrolling</em></div>
+  </div>
+</section>
+
+<!-- 04 REDLINE -->
+<section class="demo demo--scroll" id="c4" data-anim="redline">
+  <div class="stage">
+    <div class="label"><b>04</b><h2>Redline marks</h2><span class="tag">scroll</span>
+      <span class="note">Key phrases get underlined in red one by one, like someone marking up a case file. One phrase is crossed out instead.</span></div>
+    <p class="para redline"><mark class="u">Frank Castle</mark> came home from war to a family he barely knew. Then they were <mark class="u">gunned down</mark> in Central Park, and the police called it a <mark class="s">random shooting</mark>. It wasn't. It was a <mark class="u">cover-up</mark> that led all the way back to <mark class="u">his own unit</mark>.</p>
+    <div class="meter"><i></i><em>keep scrolling</em></div>
+  </div>
+</section>
+
+<!-- 05 SCRAMBLE -->
+<section class="demo demo--once" id="c5" data-anim="scramble">
+  <div class="stage">
+    <div class="label"><b>05</b><h2>Scramble decode</h2><span class="tag">once · random</span>
+      <span class="note">Each letter cycles through random characters before landing, like a file being decrypted. Good for the section heading.</span></div>
+    <h3 class="scramble-h js-scramble" data-text="The Show">The Show</h3>
+    <p class="scramble-sub js-scramble" data-text="FILE 0451 // CASTLE, FRANCIS // STATUS: ACTIVE">FILE 0451 // CASTLE, FRANCIS // STATUS: ACTIVE</p>
+    <button class="replay" type="button">Replay</button>
+  </div>
+</section>
+
+<!-- 06 STAMP SLAM -->
+<section class="demo demo--once" id="c6" data-anim="stamp">
+  <div class="stage">
+    <div class="label"><b>06</b><h2>Stamp slam</h2><span class="tag">once</span>
+      <span class="note">The facts slam down like rubber stamps, and the section shakes on each hit. Matches the stamped quote in the hero.</span></div>
+    <div class="stamps">
+      <span class="stamp">Action · Crime</span>
+      <span class="stamp">2017</span>
+      <span class="stamp">2 Seasons</span>
+    </div>
+    <button class="replay" type="button">Replay</button>
+  </div>
+</section>
+
+<!-- 07 LINE MASK RISE -->
+<section class="demo demo--once" id="c7" data-anim="rise">
+  <div class="stage">
+    <div class="label"><b>07</b><h2>Line mask rise</h2><span class="tag">once</span>
+      <span class="note">Each line slides up from behind a hidden edge, one after another. Clean and cinematic, and the safest choice.</span></div>
+    <div class="rise">
+      <span class="line"><span>One man.</span></span>
+      <span class="line"><span>One war.</span></span>
+      <span class="line"><span>No mercy.</span></span>
+    </div>
+    <button class="replay" type="button">Replay</button>
+  </div>
+</section>
+
+<!-- 08 GUNSHOT FLICKER -->
+<section class="demo demo--once" id="c8" data-anim="flicker">
+  <div class="stage">
+    <div class="flash-wrap">
+      <div class="label"><b>08</b><h2>Gunshot flicker</h2><span class="tag">once</span>
+        <span class="note">The text flashes on and off like a muzzle flash, with a white flash over the screen, then stays.</span></div>
+      <p class="flicker">The war<br><span>came home.</span></p>
+    </div>
+    <button class="replay" type="button">Replay</button>
+  </div>
+</section>
+
+<footer class="outro">
+  <p><b>Suggested mix:</b> 05 scramble on the heading, 01 redacted on the description, 06 stamps on genre / year / seasons.</p>
+</footer>
+
+<script>
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+  /* split paragraphs into word spans */
+  document.querySelectorAll(".js-words").forEach(el => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.innerHTML = words.map(w => `<span class="w">${w}</span>`).join(" ");
+  });
+
+  /* 01 redacted: random threshold per word */
+  const redactWords = [...document.querySelectorAll(".redact .w")];
+  const redactAt = redactWords.map(() => Math.random() * 0.72);
+
+  /* 02 typewriter */
+  const typeText = "Day 1. They took everything from me. Now I take it back, one name at a time.";
+  const typeBox = document.querySelector(".js-type");
+  const date = '<span class="date">WAR JOURNAL // ENTRY 001</span>';
+  typeBox.querySelector(".ghost").innerHTML = date + typeText;
+  const typeLive = typeBox.querySelector(".live");
+  let lastTyped = -1;
+
+  /* typewriter sound, made with the Web Audio API (no audio files) */
+  let audio = null, noiseBuf = null, soundOn = false, lastClick = 0;
+  const soundBtn = document.querySelector(".sound-toggle");
+
+  function initAudio() {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    const len = Math.floor(audio.sampleRate * 0.05);
+    noiseBuf = audio.createBuffer(1, len, audio.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  }
+
+  // one key strike: a filtered noise "clack" plus a short low "thunk"
+  function keyClick(isSpace) {
+    const t = audio.currentTime;
+    const src = audio.createBufferSource();
+    src.buffer = noiseBuf;
+    src.playbackRate.value = 0.8 + Math.random() * 0.5;
+    const band = audio.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = isSpace ? 900 : 2000 + Math.random() * 1400;
+    band.Q.value = 1.2;
+    const g = audio.createGain();
+    g.gain.setValueAtTime(isSpace ? 0.35 : 0.7, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    src.connect(band).connect(g).connect(audio.destination);
+    src.start(t);
+    src.stop(t + 0.07);
+
+    const o = audio.createOscillator();
+    o.type = "square";
+    o.frequency.setValueAtTime(isSpace ? 90 : 150, t);
+    o.frequency.exponentialRampToValueAtTime(50, t + 0.04);
+    const og = audio.createGain();
+    og.gain.setValueAtTime(0.06, t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.connect(og).connect(audio.destination);
+    o.start(t);
+    o.stop(t + 0.06);
+  }
+
+  // end-of-line bell
+  function bell() {
+    const t = audio.currentTime;
+    [1760, 2640].forEach((f, i) => {
+      const o = audio.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f;
+      const g = audio.createGain();
+      g.gain.setValueAtTime(i ? 0.08 : 0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
+      o.connect(g).connect(audio.destination);
+      o.start(t);
+      o.stop(t + 1.5);
+    });
+  }
+
+  soundBtn.addEventListener("click", () => {
+    if (!audio) initAudio();
+    audio.resume();
+    soundOn = !soundOn;
+    soundBtn.setAttribute("aria-pressed", soundOn);
+    soundBtn.textContent = soundOn ? "Sound: on" : "Sound: off";
+  });
+
+  /* 03 ink */
+  const inkWords = [...document.querySelectorAll(".ink .w")];
+
+  /* 04 redline */
+  const marks = [...document.querySelectorAll(".redline mark")];
+
+  const scrollAnims = {
+    redact(p) {
+      redactWords.forEach((w, i) => w.style.setProperty("--r", clamp((p - redactAt[i]) / 0.18)));
+    },
+    type(p) {
+      const n = Math.round(clamp(p / 0.85) * typeText.length);
+      if (n === lastTyped) return;
+      if (soundOn && n > lastTyped && lastTyped >= 0) {
+        const now = performance.now();
+        if (now - lastClick > 38) {          // cap clicks so fast scrolling doesn't turn into noise
+          keyClick(typeText[n - 1] === " ");
+          lastClick = now;
+        }
+        if (n === typeText.length) bell();
+      }
+      lastTyped = n;
+      typeLive.innerHTML = date + typeText.slice(0, n) + '<span class="cursor"></span>';
+    },
+    ink(p) {
+      const n = inkWords.length;
+      inkWords.forEach((w, i) => w.style.setProperty("--r", clamp((p - (i / n) * 0.7) / 0.2)));
+    },
+    redline(p) {
+      const n = marks.length;
+      marks.forEach((m, i) => {
+        const r = clamp((p - 0.05 - (i / n) * 0.75) / 0.12);
+        m.style.setProperty("--r", r);
+        m.classList.toggle("on", r > 0.5);
+      });
+    }
+  };
+
+  const scrollDemos = [...document.querySelectorAll(".demo--scroll")];
+  function tick() {
+    scrollDemos.forEach(sec => {
+      const rect = sec.getBoundingClientRect();
+      const p = clamp(-rect.top / (rect.height - innerHeight));
+      sec.querySelector(".meter").style.setProperty("--p", p);
+      scrollAnims[sec.dataset.anim](p);
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  /* 05 scramble */
+  const glyphs = "!<>-_\\/[]{}=+*^?#ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  function scramble(el) {
+    const target = el.dataset.text;
+    const plan = [...target].map(ch => ({
+      ch,
+      end: 10 + Math.floor(Math.random() * 40)
+    }));
+    let frame = 0;
+    cancelAnimationFrame(el._raf);
+    const step = () => {
+      let out = "", done = 0;
+      plan.forEach(q => {
+        if (q.ch === " " || frame >= q.end) { out += q.ch; done++; }
+        else out += `<span class="dud">${glyphs[Math.floor(Math.random() * glyphs.length)]}</span>`;
+      });
+      el.innerHTML = out;
+      frame++;
+      if (done < plan.length) el._raf = requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  /* one-shot runners */
+  const onceAnims = {
+    scramble(sec) { sec.querySelectorAll(".js-scramble").forEach(scramble); },
+    stamp(sec) {
+      restart(sec);
+      const stage = sec.querySelector(".stage");
+      [320, 770, 1220].forEach(t => setTimeout(() => {
+        stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
+      }, t));
+    },
+    rise(sec) { restart(sec); },
+    flicker(sec) { restart(sec); }
+  };
+  function restart(sec) {
+    sec.classList.remove("is-on");
+    void sec.offsetWidth;
+    sec.classList.add("is-on");
+  }
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        onceAnims[e.target.dataset.anim](e.target);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll(".demo--once").forEach(sec => {
+    io.observe(sec);
+    sec.querySelector(".replay").addEventListener("click", () => onceAnims[sec.dataset.anim](sec));
+  });
+</script>
+</body>
+</html>

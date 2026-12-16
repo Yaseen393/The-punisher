@@ -29,9 +29,9 @@ const characters = [
     role: "Ex-Marine · Anvil CEO",
     aliasRole: "Scarred · Out for revenge",
     image: "assets/images/characters/billy-russo.jpg",
-    imagePos: "60% 30%",
+    imagePos: "50% 30%",
     aliasImage: "assets/images/characters/jigsaw.jpg",
-    aliasImagePos: "62% 40%",
+    aliasImagePos: "60% 40%",
     short: "Frank's closest friend from the Marines, now running a private military company, and hiding a betrayal.",
     bio: "Billy Russo served beside Frank and was the closest thing he had to a brother. After the war he built Anvil, a polished private military company, and a life of money and charm. But Billy was part of the conspiracy that got Frank's family killed. When Frank found out, he made sure Billy's face would carry the truth. Scarred and hiding behind a cracked mask, Billy returns as Jigsaw, with no memory of what he did and every reason to want Frank dead."
   },
@@ -58,5 +58,52 @@ const characters = [
     imagePos: "50% 30%",
     short: "A Homeland Security agent who won't stop digging into a cover-up, even when it puts her in the crossfire.",
     bio: "Dinah Madani is a determined Homeland Security agent fresh from an assignment in Kandahar. While investigating the death of her partner, she uncovers a covert program the government wants buried, and the trail leads straight to Frank Castle. Sharp, stubborn and hard to scare, she becomes an uneasy ally in exposing the truth."
+  }
+];
+
+
+// =========================================================
+// Episodes (2 seasons, 13 episodes each)
+// =========================================================
+const seasons = [
+  {
+    number: 1,
+    year: 2017,
+    summary: "Frank hunts the men behind his family's murder, and uncovers a conspiracy that leads back to Kandahar.",
+    episodes: [
+      "3 AM",
+      "Two Dead Men",
+      "Kandahar",
+      "Resupply",
+      "Gunner",
+      "The Judas Goat",
+      "Crosshairs",
+      "Cold Steel",
+      "Front Toward Enemy",
+      "Virtue of the Vicious",
+      "Danger Close",
+      "Home",
+      "Memento Mori"
+    ]
+  },
+  {
+    number: 2,
+    year: 2019,
+    summary: "Frank is dragged back to protect a girl on the run, while a scarred Billy Russo returns as Jigsaw.",
+    episodes: [
+      "Roadhouse Blues",
+      "Fight or Flight",
+      "Trouble the Water",
+      "Scar Tissue",
+      "One-Eyed Jacks",
+      "Nakazat",
+      "One Bad Day",
+      "My Brother's Keeper",
+      "Flustercluck",
+      "The Dark Hearts of Men",
+      "The Abyss",
+      "Collision Course",
+      "The Whirlwind"
+    ]
   }
 ];

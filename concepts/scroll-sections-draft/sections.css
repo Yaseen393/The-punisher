@@ -1,0 +1,596 @@
+/* =========================================================
+   THE PUNISHER: home page sections
+   (globals, nav and hero live in style.css)
+   ========================================================= */
+
+/* ---------- Shared ---------- */
+.eyebrow {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .35em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.section-title {
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: clamp(56px, 8vw, 120px);
+  line-height: .9;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 32px;
+  margin-bottom: 48px;
+}
+.section-head .eyebrow { flex-basis: 100%; }
+.section-head .btn { margin-left: auto; margin-bottom: 10px; }
+
+/* active nav link (set by js/home.js) */
+.nav__strip a.is-active { color: var(--white); }
+.nav__strip a.is-active::after { transform: scaleX(1); }
+
+/* reveal: children rise in one after another */
+.reveal > * {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.reveal.is-visible > * { opacity: 1; transform: none; }
+
+
+/* =========================================================
+   1. SHOW: scroll-written description
+   ========================================================= */
+.show {
+  --stats: 0;
+  position: relative;
+  height: 260vh;
+  background: var(--black);
+}
+.show__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 100px var(--pad-x) 60px;
+  overflow: hidden;
+}
+/* giant faint skull-red slash behind the text */
+.show__stage::before {
+  content: "";
+  position: absolute;
+  left: -10%; right: -10%;
+  top: 50%;
+  height: 34%;
+  background: linear-gradient(90deg, transparent, rgba(193,18,31,.10) 30%, rgba(193,18,31,.10) 70%, transparent);
+  transform: translateY(-50%) rotate(-6deg);
+  pointer-events: none;
+}
+
+.show__text {
+  position: relative;
+  max-width: 1150px;
+  margin-top: 22px;
+  font-size: clamp(28px, 3.6vw, 56px);
+  font-weight: 600;
+  line-height: 1.12;
+  text-transform: uppercase;
+}
+.show__word { display: inline-block; will-change: opacity, filter; }
+.show__word.is-red { color: var(--red); }
+
+.show__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 56px;
+  margin-top: 48px;
+  list-style: none;
+  opacity: var(--stats);
+  transform: translateY(calc((1 - var(--stats)) * 30px));
+}
+.show__stats li { display: flex; flex-direction: column; }
+.show__stats b {
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 1;
+}
+.show__stats span {
+  margin-top: 6px;
+  font-size: 15px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.show__credit {
+  margin-top: 22px;
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--grey);
+  opacity: var(--stats);
+}
+
+
+/* =========================================================
+   2. SPLIT: two men, one war
+   ========================================================= */
+.split {
+  --split: 100%;
+  --frank-zoom: 1.1;
+  --punisher-zoom: 1.15;
+  --divider-opacity: 0;
+  position: relative;
+  height: 300vh;
+  background: #000;
+}
+.split__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.split__header {
+  position: absolute;
+  top: 110px;
+  left: 0; right: 0;
+  z-index: 3;
+  text-align: center;
+  pointer-events: none;
+}
+.split__title {
+  margin-top: 8px;
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: 500;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.7);
+}
+
+/* each side fills the stage: photo in one half, text in the other */
+.split__side {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #000;
+}
+/* Punisher sits on top and is clipped from the left edge to --split */
+.split__side--punisher { clip-path: inset(0 0 0 var(--split)); }
+
+.split__photo {
+  position: relative;
+  overflow: hidden;
+  /* placeholder if the photo is missing */
+  background:
+    radial-gradient(ellipse at 50% 40%, #2b2b2b, #0d0d0d 70%);
+}
+.split__side--frank .split__photo::before {
+  content: "add assets/images/frank-marine.jpg";
+  position: absolute;
+  inset: auto 0 24px 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,.25);
+  text-transform: uppercase;
+}
+.split__photo img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.split__side--frank .split__photo img {
+  transform: scale(var(--frank-zoom));
+  filter: grayscale(1) sepia(.25) brightness(.85);
+}
+.split__side--punisher .split__photo img {
+  transform: scale(var(--punisher-zoom));
+  filter: grayscale(1) contrast(1.15);
+}
+/* darken the photo edge that touches the text */
+.split__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.split__side--frank .split__photo::after { background: linear-gradient(90deg, transparent 55%, #000); }
+.split__side--punisher .split__photo::after { background: linear-gradient(270deg, transparent 55%, #000); }
+
+.split__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 120px clamp(24px, 5vw, 80px) 60px;
+}
+.split__kicker {
+  font-size: 14px;
+  letter-spacing: .4em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.split__name {
+  margin-top: 10px;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: clamp(56px, 7vw, 110px);
+  line-height: .9;
+  text-transform: uppercase;
+}
+.split__side--punisher .split__name { color: var(--red); }
+.split__bio {
+  max-width: 440px;
+  margin-top: 20px;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.45;
+  color: #c8c8c8;
+}
+.split__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+  list-style: none;
+}
+.split__facts li {
+  padding: 7px 14px;
+  border: 1px solid rgba(255,255,255,.25);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: background .2s, border-color .2s;
+}
+.split__facts li:hover { background: var(--red); border-color: var(--red); }
+
+/* the red divider rides the edge of the clip */
+.split__divider {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: var(--split);
+  z-index: 2;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--red);
+  box-shadow: 0 0 30px rgba(193,18,31,.8);
+  opacity: var(--divider-opacity);
+}
+.split__divider img {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 64px; height: 64px;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 12px #000);
+}
+
+
+/* =========================================================
+   CHARACTERS
+   ========================================================= */
+.characters { padding: 140px var(--pad-x) 120px; }
+
+.characters__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 22px;
+}
+
+.char-card {
+  position: relative;
+  display: block;
+  background: #141414;
+  border: 1px solid #222;
+  overflow: hidden;
+  transition: transform .3s, border-color .3s, box-shadow .3s;
+}
+.char-card:hover,
+.char-card.is-picked {
+  transform: translateY(-6px);
+  border-color: var(--red);
+  box-shadow: 8px 8px 0 var(--red);
+}
+
+.char-card__photo {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #2e2e2e, #0f0f0f 75%);
+}
+/* placeholder initials, covered by the photo once it's added */
+.char-card__photo::before {
+  content: attr(data-initials);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-head);
+  font-size: 96px;
+  color: rgba(255,255,255,.08);
+}
+.char-card__photo img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.1);
+  transition: transform .6s, filter .4s;
+}
+.char-card:hover .char-card__photo img { transform: scale(1.06); filter: grayscale(.2) contrast(1.1); }
+
+.char-card__body { padding: 18px 20px 20px; }
+.char-card__role {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.char-card__name {
+  margin-top: 6px;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.char-card__actor { margin-top: 6px; font-size: 17px; color: var(--grey); }
+.char-card__open {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--white);
+  opacity: .45;
+  transition: opacity .2s, transform .2s;
+}
+.char-card:hover .char-card__open,
+.char-card.is-picked .char-card__open { opacity: 1; transform: translateX(6px); color: var(--red); }
+
+
+/* =========================================================
+   3. EPISODES: horizontal scroll track
+   ========================================================= */
+.episodes {
+  --ep-progress: 0;
+  position: relative;
+  background: #070707;
+  /* height is set by js/home.js to match the track length */
+}
+.episodes__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.episodes__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 var(--pad-x);
+  margin-bottom: 44px;
+}
+.episodes__tabs { display: flex; gap: 6px; }
+.episodes__tab {
+  padding: 10px 20px;
+  background: transparent;
+  border: 2px solid #333;
+  color: var(--grey);
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .2s;
+}
+.episodes__tab:hover { border-color: var(--white); color: var(--white); }
+.episodes__tab.is-active { background: var(--red); border-color: var(--red); color: var(--white); }
+
+.episodes__track {
+  display: flex;
+  gap: 22px;
+  padding: 0 var(--pad-x);
+  will-change: transform;
+}
+
+.ep-card {
+  --focus: 0;
+  position: relative;
+  flex: 0 0 clamp(240px, 26vw, 340px);
+  height: clamp(280px, 42vh, 380px);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(160deg, #1a1a1a, #0c0c0c);
+  border: 1px solid #262626;
+  overflow: hidden;
+  opacity: calc(.35 + var(--focus) * .65);
+  transform: scale(calc(.92 + var(--focus) * .08));
+  transition: border-color .3s;
+}
+.ep-card:hover { border-color: var(--red); }
+/* red bar grows on the card in focus */
+.ep-card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  height: 4px;
+  width: calc(var(--focus) * 100%);
+  background: var(--red);
+}
+.ep-card__num {
+  font-family: var(--font-head);
+  font-size: clamp(90px, 10vw, 150px);
+  line-height: .8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255,255,255,.25);
+}
+.ep-card:hover .ep-card__num { -webkit-text-stroke-color: var(--red); }
+.ep-card__meta {
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.ep-card__title {
+  margin-top: 8px;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: clamp(26px, 2.4vw, 36px);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.episodes__progress {
+  height: 3px;
+  margin: 44px var(--pad-x) 0;
+  background: #222;
+}
+.episodes__progress span {
+  display: block;
+  height: 100%;
+  width: calc(var(--ep-progress) * 100%);
+  background: var(--red);
+}
+
+
+/* =========================================================
+   MERCH
+   ========================================================= */
+.merch { padding: 140px var(--pad-x) 120px; }
+
+.merch__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 22px;
+}
+.merch-card {
+  padding: 16px 16px 20px;
+  background: #121212;
+  border: 1px solid #222;
+  transition: transform .3s, border-color .3s;
+}
+.merch-card:hover { transform: translateY(-6px); border-color: #444; }
+
+.merch-card__photo {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #1b1b1b url("../assets/images/logo.svg") center / 34% no-repeat;
+}
+.merch-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s;
+}
+.merch-card:hover .merch-card__photo img { transform: scale(1.06); }
+
+.merch-card__type {
+  margin-top: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.merch-card__name {
+  margin-top: 4px;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 26px;
+  text-transform: uppercase;
+}
+.merch-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+.merch-card__price { font-size: 22px; font-weight: 700; }
+.merch-card__add {
+  padding: 9px 14px;
+  background: transparent;
+  border: 2px solid var(--red);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .2s;
+}
+.merch-card__add:hover,
+.merch-card__add.is-added { background: var(--red); }
+
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 40px var(--pad-x);
+  border-top: 1px solid #1d1d1d;
+  font-size: 15px;
+  color: var(--grey);
+}
+.footer a { margin-left: auto; letter-spacing: 2px; text-transform: uppercase; }
+.footer a:hover { color: var(--red); }
+
+
+/* =========================================================
+   REDUCED MOTION + MOBILE
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .show__word { opacity: 1 !important; filter: none !important; }
+  .show__stats, .show__credit { opacity: 1; transform: none; }
+  .reveal > * { opacity: 1; transform: none; }
+}
+
+@media (max-width: 760px) {
+  .show { height: 220vh; }
+  .show__stats { gap: 18px 32px; }
+
+  /* split: photo on top, text underneath */
+  .split__side { grid-template-columns: 1fr; grid-template-rows: 45% 55%; }
+  .split__side--punisher .split__photo { order: -1; }
+  .split__side--frank .split__photo::after,
+  .split__side--punisher .split__photo::after {
+    background:
+      linear-gradient(0deg, #000, transparent 50%),
+      linear-gradient(180deg, rgba(0,0,0,.75), transparent 45%);
+  }
+  .split__header { top: 84px; }
+  .split__text { padding: 10px 24px 40px; justify-content: flex-start; }
+  .split__bio { font-size: 17px; }
+
+  .section-head .btn { margin-left: 0; }
+  .characters__grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .char-card__name { font-size: 22px; }
+  .char-card__body { padding: 14px; }
+
+  .merch__grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .merch-card__foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+}

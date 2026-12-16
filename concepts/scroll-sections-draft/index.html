@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Punisher | Official Fan Site</title>
+  <meta name="description" content="The Punisher: characters, episodes and merch from the Netflix series.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Fonts: Anton (headlines) + Barlow Condensed (body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sections.css">
+</head>
+<body>
+
+  <!-- ========== NAV ========== -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__logo" aria-label="The Punisher home">
+      <img src="assets/images/logo.svg" alt="The Punisher" width="44" height="44">
+    </a>
+
+    <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+
+    <nav class="nav__strip" id="navMenu">
+      <ul>
+        <li><a href="#show">Show</a></li>
+        <li><a href="#characters">Characters</a></li>
+        <li><a href="#episodes">Episodes</a></li>
+        <li><a href="#merch">Merch</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ========== HERO ========== -->
+  <section class="hero" id="top">
+    <picture class="hero__bg">
+      <source media="(max-width: 700px)" srcset="assets/images/hero-mobile.jpg">
+      <img src="assets/images/hero.jpg" alt="Frank Castle aiming a pistol at the camera on a New York street">
+    </picture>
+    <div class="hero__shade"></div>
+    <div class="hero__grain"></div>
+
+    <div class="hero__content">
+      <p class="hero__kicker">// A Netflix Original Series</p>
+      <h1 class="hero__title">
+        <span class="hero__title-the">The</span>
+        <span class="hero__title-main">Punisher</span>
+      </h1>
+      <p class="hero__meta">Action · Crime <i>/</i> 2017 <i>/</i> 2 Seasons</p>
+
+      <!-- Desktop: pinned bottom-right. Mobile: sits under the title. -->
+      <blockquote class="hero__quote">
+        One batch, two batch, penny and dime.
+      </blockquote>
+
+      <div class="hero__cta">
+        <a href="#characters" class="btn btn--red">Meet the characters</a>
+        <a href="#episodes" class="btn btn--ghost">Episodes ↓</a>
+      </div>
+    </div>
+
+    <a href="#show" class="hero__scroll" aria-label="Scroll down">
+      <span>Scroll</span>
+      <i></i>
+    </a>
+  </section>
+
+  <!-- ========== SHOW: words write themselves in as you scroll ========== -->
+  <section class="show" id="show">
+    <div class="show__stage">
+      <p class="eyebrow">// The Show</p>
+
+      <p class="show__text" id="showText">
+        Frank Castle came home from war and lost everything. His wife and children were
+        <em>killed</em> in a shootout in Central Park. Now the man New York calls
+        <em>the Punisher</em> hunts down everyone responsible, and uncovers a conspiracy
+        that reaches far beyond the city's criminal underworld.
+      </p>
+
+      <ul class="show__stats">
+        <li><b>2</b><span>Seasons</span></li>
+        <li><b>26</b><span>Episodes</span></li>
+        <li><b>2017</b><span>Premiered</span></li>
+        <li><b>TV-MA</b><span>Rated</span></li>
+      </ul>
+      <p class="show__credit">Action · Crime · Created by Steve Lightfoot · Netflix</p>
+    </div>
+  </section>
+
+  <!-- ========== TWO LIVES: divider wipes Frank into the Punisher ========== -->
+  <section class="split" id="split">
+    <div class="split__stage">
+
+      <header class="split__header">
+        <p class="eyebrow">// Who he is</p>
+        <h2 class="split__title">Two men. One war.</h2>
+      </header>
+
+      <!-- Before (bottom layer) -->
+      <article class="split__side split__side--frank">
+        <div class="split__photo">
+          <img src="assets/images/frank-marine.jpg" alt="Frank Castle as a Marine, before the war came home">
+        </div>
+        <div class="split__text">
+          <p class="split__kicker">Before</p>
+          <h3 class="split__name">Frank<br>Castle</h3>
+          <p class="split__bio">A decorated Marine who served in Afghanistan, and a husband and father who just wanted to come home to his family.</p>
+          <ul class="split__facts"><li>U.S. Marine</li><li>Husband</li><li>Father</li></ul>
+        </div>
+      </article>
+
+      <!-- After (top layer, revealed by the divider) -->
+      <article class="split__side split__side--punisher">
+        <div class="split__text">
+          <p class="split__kicker">After</p>
+          <h3 class="split__name">The<br>Punisher</h3>
+          <p class="split__bio">With his family gone, the soldier never stopped fighting. He paints a skull on his chest and takes the war to the streets of New York.</p>
+          <ul class="split__facts"><li>Vigilante</li><li>No mercy</li><li>One-man war</li></ul>
+        </div>
+        <div class="split__photo">
+          <img src="assets/images/hero-mobile.jpg" alt="The Punisher in his skull vest, aiming at the camera">
+        </div>
+      </article>
+
+      <div class="split__divider" aria-hidden="true">
+        <img src="assets/images/logo.svg" alt="">
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CHARACTERS: built from the characters array (js/data.js) ========== -->
+  <section class="characters" id="characters">
+    <header class="section-head reveal">
+      <p class="eyebrow">// Case files</p>
+      <h2 class="section-title">Characters</h2>
+      <button class="btn btn--ghost" id="randomCharacter">Random file ↻</button>
+    </header>
+    <div class="characters__grid reveal" id="characterGrid"></div>
+  </section>
+
+  <!-- ========== EPISODES: cards slide sideways as you scroll ========== -->
+  <section class="episodes" id="episodes">
+    <div class="episodes__stage">
+      <header class="episodes__head">
+        <div>
+          <p class="eyebrow">// Episodes</p>
+          <h2 class="section-title">Mission Log</h2>
+        </div>
+        <div class="episodes__tabs" role="tablist">
+          <button class="episodes__tab is-active" data-season="1" role="tab">Season 1</button>
+          <button class="episodes__tab" data-season="2" role="tab">Season 2</button>
+        </div>
+      </header>
+      <div class="episodes__track" id="episodeTrack"></div>
+      <div class="episodes__progress"><span></span></div>
+    </div>
+  </section>
+
+  <!-- ========== MERCH ========== -->
+  <section class="merch" id="merch">
+    <header class="section-head reveal">
+      <p class="eyebrow">// Gear up</p>
+      <h2 class="section-title">Merch</h2>
+    </header>
+    <div class="merch__grid reveal" id="merchGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <img src="assets/images/logo.svg" alt="" width="36" height="36">
+    <p>Fan site made for a university project. The Punisher © Marvel / Netflix.</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
